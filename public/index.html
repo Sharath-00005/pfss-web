@@ -378,6 +378,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 :root[data-look]:not([data-look="register"]) #tabs-compliance{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E");--ic:#2B9A66}
 :root[data-look]:not([data-look="register"]) #tabs-settings{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E");--ic:#64748B}
 :root[data-look]:not([data-look="register"]) #tabs-email{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E");--ic:#2563EB}
+:root[data-look]:not([data-look="register"]) #tabs-kits{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z'/%3E%3C/svg%3E");--ic:#0D9488}
 
 @media (max-width:900px){
   .looksel select{max-width:122px;padding-right:22px;font-size:12px;min-height:32px}
@@ -499,6 +500,17 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   body{background:#fff!important;color:#000!important}
 }
 
+
+/* WhatsApp action button & Uniform Kit grid */
+.btn.wa-btn{color:#15803D;border-color:color-mix(in srgb,#16A34A 40%,var(--line))}
+.btn.wa-btn:hover{background:rgba(22,163,74,.12);border-color:#16A34A;color:#15803D}
+:root[data-look="tactical"] .btn.wa-btn,:root[data-look="executive"] .btn.wa-btn{color:#4ADE80;border-color:rgba(74,222,128,.35)}
+.kit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}
+.kit-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:.86rem}
+.kit-item label{display:flex;align-items:center;gap:6px;flex:1;cursor:pointer;margin:0;font-weight:500}
+.kit-item input[type="checkbox"]{width:auto;min-height:0;margin:0}
+.kit-item input[type="number"]{width:74px;min-height:30px;padding:3px 6px;font-size:.82rem;text-align:right}
+
 </style>
 </head>
 <body>
@@ -510,6 +522,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     <button class="navbtn" id="tabs-roster" data-tab="roster">Duty Roster</button>
     <button class="navbtn" id="tabs-attendance" data-tab="attendance">Attendance</button>
     <button class="navbtn" id="tabs-employees" data-tab="employees">Employees</button>
+    <button class="navbtn" id="tabs-kits" data-tab="kits">Uniform &amp; Kit</button>
     <button class="navbtn" id="tabs-email" data-tab="email">Email</button>
     <div class="grp">Payroll &amp; Compliance</div>
     <button class="navbtn" id="tabs-cycle" data-tab="cycle">Pay cycle</button>
@@ -533,7 +546,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     <div class="top">
       <button class="burger" onclick="document.body.classList.toggle('menu')">&#9776;</button>
       <h1 id="pageTitle">Dashboard</h1>
-      <div class="gsearch"><input id="gsearch" type="search" placeholder="Search people, invoices, clients, sites   ( / )" autocomplete="off" aria-label="Search everything" role="combobox" aria-expanded="false" aria-controls="gsearchList"><div id="gsearchList" class="gsearch-list" role="listbox" style="display:none"></div></div>
+      <div class="gsearch"><input id="gsearch" type="search" placeholder="Search or run command (> , / , Ctrl+K)" autocomplete="off" aria-label="Search everything" role="combobox" aria-expanded="false" aria-controls="gsearchList"><div id="gsearchList" class="gsearch-list" role="listbox" style="display:none"></div></div>
       <span id="netPill" class="net-pill" role="status" aria-live="polite" hidden>Offline</span>
       <div class="looksel"><select id="lookSel" aria-label="Choose a look" title="Choose a look"><optgroup label="Redesigned"><option value="command">Precision Command</option><option value="tactical">Tactical Ops Dark</option><option value="ledger">Warm Ledger Studio</option></optgroup><optgroup label="Classic"><option value="aurora">Aurora</option><option value="horizon">Horizon</option><option value="executive">Executive</option><option value="register">Register</option></optgroup></select></div>
       <script>(function(){var s=document.getElementById("lookSel"),k="pfssLook",ok=["command","tactical","ledger","register","aurora","horizon","executive"];function set(v){if(ok.indexOf(v)<0)v="command";document.documentElement.setAttribute("data-look",v);s.value=v;}set(document.documentElement.getAttribute("data-look")||"command");s.addEventListener("change",function(){set(s.value);try{localStorage.setItem(k,s.value);}catch(e){}});})();</script>
@@ -1160,6 +1173,49 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   </section>
 
     
+  
+  <!-- UNIFORM & KIT TRACKER -->
+  <section id="tab-kits" style="display:none">
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat"><b id="kitStatIssued">0</b><span>Active kits issued</span></div>
+        <div class="stat"><b id="kitStatRecovery" style="color:var(--bad)">₹0</b><span>Recovery due (left staff)</span></div>
+        <div class="stat"><b id="kitStatValue">₹0</b><span>Total kit value issued</span></div>
+        <div class="stat"><b id="kitStatReturned">0</b><span>Returned / settled</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2 style="margin:0">Uniform &amp; Kit Tracker</h2>
+          <p class="muted" style="margin:.2rem 0 0">Track uniforms, safety shoes, and gear issued to staff. Unreturned kits for employees marked <b>Left</b> are automatically flagged for recovery.</p>
+        </div>
+        <button class="btn" id="btnAddKit" type="button">+ Issue uniform / kit</button>
+      </div>
+      <div class="row" style="margin-top:1rem">
+        <div class="field grow"><label for="kitSearch">Search</label><input id="kitSearch" placeholder="Search employee, ID, site, or item..."></div>
+        <div class="field"><label for="kitSiteFilter">Site</label><select id="kitSiteFilter"><option value="">All sites</option></select></div>
+        <div class="field"><label for="kitStatusFilter">Status</label>
+          <select id="kitStatusFilter">
+            <option value="">All records</option>
+            <option value="issued">Issued (active)</option>
+            <option value="recovery">Recovery due (left staff)</option>
+            <option value="returned">Returned</option>
+            <option value="recovered">Recovered in payroll</option>
+            <option value="waived">Waived</option>
+          </select>
+        </div>
+      </div>
+      <div class="scrollx">
+        <table id="kitTable">
+          <thead><tr><th>Employee</th><th>Site</th><th>Issued on</th><th>Items</th><th class="right">Kit value</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="kitEmpty" style="display:none">No uniform or kit records yet. Click "+ Issue uniform / kit" to start.</div>
+    </div>
+  </section>
+
   <!-- EMAIL -->
   <section id="tab-email" style="display:none">
     <div class="card">
@@ -2104,6 +2160,45 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   </div>
 </div>
 
+
+<!-- Uniform & Kit modal -->
+<div class="modal-bg" id="kitModalBg">
+  <div class="modal" style="max-width:680px">
+    <button class="close-x" id="kitModalClose">&times;</button>
+    <h3 id="kitModalTitle">Issue uniform / kit</h3>
+    <input type="hidden" id="kitId">
+    <div class="row">
+      <div class="field grow"><label for="kitEmp">Employee *</label><select id="kitEmp"></select></div>
+      <div class="field" style="max-width:170px"><label for="kitDate">Issue date *</label><input type="date" id="kitDate"></div>
+    </div>
+    <div style="margin-top:.8rem">
+      <label style="font-size:12.5px;color:var(--muted);font-weight:600">Select kit items &amp; unit cost (₹)</label>
+      <div class="kit-grid" id="kitItemsGrid"></div>
+    </div>
+    <div class="row" style="margin-top:.8rem">
+      <div class="field grow"><label for="kitCustom">Additional / custom item (optional)</label><input id="kitCustom" placeholder="e.g. Raincoat, Reflective jacket"></div>
+      <div class="field" style="max-width:150px"><label for="kitCost">Total kit cost (₹)</label><input type="number" id="kitCost" min="0" step="1"></div>
+    </div>
+    <div class="row" style="margin-top:.6rem">
+      <div class="field"><label for="kitStatus">Status</label>
+        <select id="kitStatus">
+          <option value="issued">Issued (with employee)</option>
+          <option value="returned">Returned to office</option>
+          <option value="recovered">Recovered in payroll</option>
+          <option value="waived">Waived / written off</option>
+        </select>
+      </div>
+      <div class="field" id="kitRetWrap" style="display:none"><label for="kitRetDate">Return / settled date</label><input type="date" id="kitRetDate"></div>
+    </div>
+    <div class="field" style="margin-top:.6rem"><label for="kitNotes">Notes (size, condition, recovery remarks)</label><input id="kitNotes" placeholder="e.g. Shirt L, Shoes 9, good condition"></div>
+    <div id="kitErr" style="color:var(--bad);min-height:1.2em;margin-top:.4rem" role="alert"></div>
+    <div class="row" style="margin-top:.8rem;justify-content:flex-end">
+      <button class="btn ghost" id="btnDeleteKit" type="button" style="display:none">Delete</button>
+      <button class="btn" id="btnSaveKit" type="button">Save kit record</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 
@@ -2147,8 +2242,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 
   /* ---------- history: a change log (who changed what) and a recycle bin (deleted records are kept for 30 days) ---------- */
   var dbRaw=null;
-  var LOG_COLS={statPayments:1,employees:1,invoices:1,invoicePayments:1,clients:1,contracts:1,rateCards:1,advances:1,payrollRuns:1,bonusPayments:1,attendance:1,settings:1,monthLocks:1};
-  var BIN_COLS={employees:'Employee',invoices:'Invoice',invoicePayments:'Payment',clients:'Client',contracts:'Contract',rateCards:'Rate card',advances:'Advance'};
+  var LOG_COLS={statPayments:1,employees:1,invoices:1,invoicePayments:1,clients:1,contracts:1,rateCards:1,advances:1,uniformKits:1,payrollRuns:1,bonusPayments:1,attendance:1,settings:1,monthLocks:1};
+  var BIN_COLS={employees:'Employee',invoices:'Invoice',invoicePayments:'Payment',clients:'Client',contracts:'Contract',rateCards:'Rate card',advances:'Advance',uniformKits:'Uniform kit'};
   var LOG_NOISE={emailedAt:1,emailedTo:1,emailKind:1,emailedFiles:1,fingerprints:1,numberHistory:1,updatedAt:1};
   var BIN_DAYS=30, LOG_DAYS=400;
   function histWho(){ return (me&&(me.name||me.email))||''; }
@@ -2161,6 +2256,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     if(col==='contracts') return 'Contract '+(d.title||id);
     if(col==='rateCards') return 'Rate card '+(d.name||id);
     if(col==='advances') return 'Advance '+(d.name||d.empName||id);
+    if(col==='uniformKits') return 'Uniform kit '+(d.empName||id)+(d.cost?' ('+fmtMoney(Number(d.cost))+')':'');
     if(col==='payrollRuns') return 'Payroll '+(d.ym||id)+(d.status?' ('+d.status+')':'');
     if(col==='bonusPayments') return 'Bonus payments '+(d.name||id);
     if(col==='attendance'){ var eid=String(id).split('_')[0], e=(state.employees||[]).find(function(x){ return x.id===eid; }); return 'Attendance '+(e?e.name:eid)+' '+(String(id).split('_')[1]||'').replace(/^(\d{4})(\d{2})$/,'$1-$2'); }
@@ -2329,6 +2425,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     subscribeRateCards();
     subscribeAdvances();
     setupAdvancesUI();
+    subscribeKits();
+    setupKitsUI();
     subscribeClients();
     subscribeInvoices();
     setupClientUI();
@@ -2435,7 +2533,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
 
   // ---------- TABS ----------
-  var TAB_TITLES = {email:'Email', history:'History', summary:'Monthly summary', dashboard:'Dashboard', employees:'Employees', attendance:'Attendance', roster:'Duty Roster', payroll:'Payroll', advances:'Advances', ratecard:'Rate Card', invoicing:'Invoicing', contracts:'Contracts', compliance:'Compliance', settings:'Settings', cycle:'Pay cycle'};
+  var TAB_TITLES = {kits:'Uniform & Kit', email:'Email', history:'History', summary:'Monthly summary', dashboard:'Dashboard', employees:'Employees', attendance:'Attendance', roster:'Duty Roster', payroll:'Payroll', advances:'Advances', ratecard:'Rate Card', invoicing:'Invoicing', contracts:'Contracts', compliance:'Compliance', settings:'Settings', cycle:'Pay cycle'};
   function setupTabs(){
     var btns=document.querySelectorAll('.side .navbtn');
     btns.forEach(function(b){
@@ -2443,7 +2541,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         btns.forEach(function(x){x.classList.remove('on');});
         b.classList.add('on');
         document.getElementById('pageTitle').textContent = TAB_TITLES[b.dataset.tab]||'';
-        ['dashboard','cycle','employees','attendance','roster','payroll','advances','ratecard','invoicing','contracts','compliance','summary','history','settings','email'].forEach(function(t){
+        ['dashboard','cycle','employees','attendance','roster','payroll','advances','ratecard','invoicing','contracts','compliance','summary','history','settings','email','kits'].forEach(function(t){
           document.getElementById('tab-'+t).style.display = (t===b.dataset.tab)?'':'none';
         });
         document.body.classList.remove('menu');
@@ -2453,6 +2551,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         if(b.dataset.tab==='summary'){ renderSummary(); }
         if(b.dataset.tab==='history'){ openHistory(); }
         if(b.dataset.tab==='email'){ openEmailTab(); }
+        if(b.dataset.tab==='kits'){ renderKitsTable(); }
         refreshSiteLinks();
       });
     });
@@ -2649,6 +2748,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     }
     xAllTasks([xAddMonth(thisMonth(),-1),thisMonth()]).filter(function(t){ return !t.done && t.d<=7; }).sort(function(a,b){ return a.d-b.d; }).slice(0,4).forEach(function(t){ var bd=taskBadge(t); items.push({lv:t.d<0?'bad':'warn',t:t.t+' ('+bd[0].toLowerCase()+')',go:'compliance',b:'Open'}); });
     licences.forEach(function(l){ var ls=licStatus(l); if(ls[1]==='bad'||ls[1]==='warn') items.push({lv:ls[1]==='bad'?'bad':'warn',t:(l.name||l.type||'Licence')+': '+ls[0].toLowerCase(),go:'compliance',b:'Open'}); });
+    var kitDue=(typeof kitsRecoveryDue==='function')?kitsRecoveryDue():[]; if(kitDue.length){ var kAmt=kitDue.reduce(function(s,k){ return s+(Number(k.cost)||0); },0); items.push({lv:'warn',t:kitDue.length+' left employee'+(kitDue.length>1?'s have':' has')+' unreturned uniform/kit ('+fmtMoney(kAmt)+' recovery due)',go:'kits',b:'Review'}); }
     var col={bad:'var(--bad)',warn:'var(--warn)',info:'var(--info)'}, lab={bad:'now',warn:'today',info:'soon'}, ord={bad:0,warn:1,info:2}; items.sort(function(a,b){ return ord[a.lv]-ord[b.lv]; });
     el('tdNeeds').innerHTML=items.length?items.slice(0,10).map(function(x,i){ return '<div class="td-need"><span>'+escapeHtml(x.t)+'</span><span style="white-space:nowrap"><span class="tag '+(x.lv==='bad'?'bad':(x.lv==='warn'?'warn':'info'))+'" style="margin-right:.4rem">'+lab[x.lv]+'</span><button class="btn small ghost" data-tdgo="'+x.go+'"'+(x.focus?' data-tdfocus="'+x.focus+'"':'')+' type="button">'+escapeHtml(x.b)+'</button></span></div>'; }).join('')+(items.length>10?'<div class="muted" style="font-size:.82rem;padding-top:.4rem">and '+(items.length-10)+' more</div>':''):'<p class="muted" style="margin:0">Nothing needs you today.</p>';
   }
@@ -2780,12 +2880,35 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   /* ---------- search everything ---------- */
   var gsItems=[], gsIdx=-1;
   function gsGo(tab){ var b=document.getElementById('tabs-'+tab); if(b) b.click(); }
+  var GS_COMMANDS=[
+    {label:'+ Add employee', sub:'Create a new guard or staff record', kw:'add employee new staff hire onboard', go:function(){ gsGo('employees'); openEmpModal(null); }},
+    {label:'+ New invoice', sub:'Create a client invoice', kw:'new invoice create bill invoicing', go:function(){ gsGo('invoicing'); var b=document.getElementById('btnAddInvoice'); if(b) b.click(); }},
+    {label:'+ Add client', sub:'Add a new client company', kw:'add client new customer company', go:function(){ gsGo('invoicing'); var b=document.getElementById('btnAddClient'); if(b) b.click(); }},
+    {label:'+ New rate card', sub:'Build a client rate card quote', kw:'new rate card quote pricing', go:function(){ gsGo('ratecard'); var b=document.getElementById('btnAddRc'); if(b) b.click(); }},
+    {label:'+ Issue uniform / kit', sub:'Record uniform, shoes, or gear issued', kw:'issue uniform kit shoes gear', go:function(){ gsGo('kits'); openKitModal(null); }},
+    {label:'+ New salary advance', sub:'Record an employee advance or loan', kw:'new advance loan salary', go:function(){ gsGo('advances'); var b=document.getElementById('btnAddAdvance'); if(b) b.click(); }},
+    {label:'Compose email', sub:'Write and send an email from Public Force', kw:'compose email send mail write message', go:function(){ gsGo('email'); setTimeout(function(){ var x=document.getElementById('emTo'); if(x) x.focus(); },120); }},
+    {label:'Open pay cycle', sub:'Run, calculate, or approve monthly payroll', kw:'pay cycle run payroll calculate approve', go:function(){ gsGo('cycle'); }},
+    {label:'Mark attendance', sub:'Open daily attendance sheet', kw:'mark attendance present absent', go:function(){ gsGo('attendance'); }},
+    {label:'Duty roster', sub:'Plan day/night shifts and check coverage', kw:'duty roster shift coverage', go:function(){ gsGo('roster'); }},
+    {label:'Monthly summary & CA pack', sub:'View P&L summary or download CA ZIP pack', kw:'monthly summary ca pack zip report profit', go:function(){ gsGo('summary'); }},
+    {label:'Month locks & change log', sub:'Lock/unlock months, audit log, deleted items', kw:'lock month unlock history audit log recycle bin deleted', go:function(){ gsGo('history'); }},
+    {label:'Theme: Precision Command', sub:'Switch look to Enterprise Light', kw:'theme look precision command light mode', go:function(){ var s=document.getElementById('lookSel'); if(s){ s.value='command'; s.dispatchEvent(new Event('change')); } }},
+    {label:'Theme: Tactical Ops Dark', sub:'Switch look to Dark Command Center', kw:'theme look tactical ops dark mode', go:function(){ var s=document.getElementById('lookSel'); if(s){ s.value='tactical'; s.dispatchEvent(new Event('change')); } }},
+    {label:'Theme: Warm Ledger Studio', sub:'Switch look to Minimalist Stone & Gold', kw:'theme look warm ledger studio light mode', go:function(){ var s=document.getElementById('lookSel'); if(s){ s.value='ledger'; s.dispatchEvent(new Event('change')); } }}
+  ];
   function gsSearch(q){
-    var raw=String(q||'').trim(), t=raw.toLowerCase(), d=raw.replace(/\D/g,''), out=[];
-    if(t.length<2) return out;
+    var raw=String(q||'').trim(), cmdOnly=raw.indexOf('>')===0, clean=cmdOnly?raw.slice(1).trim():raw, t=clean.toLowerCase(), d=clean.replace(/\D/g,''), out=[];
+    if(!cmdOnly && t.length<2) return out;
+    var add=function(group,score,label,sub,go){ out.push({group:group,score:score,label:String(label||''),sub:sub||'',go:go}); };
+    GS_COMMANDS.forEach(function(c){
+      if(cmdOnly && !t){ add('Quick actions',3,c.label,c.sub,c.go); return; }
+      var hay=(c.label+' '+c.sub+' '+c.kw).toLowerCase();
+      if(t && hay.indexOf(t)>-1) add('Quick actions', c.label.toLowerCase().indexOf(t)>-1?4:2, c.label, c.sub, c.go);
+    });
+    if(cmdOnly) return out.slice(0,12);
     var hit=function(v){ var h=String(v==null?'':v).toLowerCase(); return h&&h.indexOf(t)>-1?(h.indexOf(t)===0?2:1):0; };
     var dig=function(v){ if(d.length<4) return false; var x=String(v||'').replace(/\D/g,''); return !!x && x.indexOf(d)>-1; };
-    var add=function(group,score,label,sub,go){ out.push({group:group,score:score,label:String(label||''),sub:sub||'',go:go}); };
     state.employees.forEach(function(e){
       var sc=Math.max(hit(e.name)*3,hit(e.empCode)*3,hit(e.role),hit(e.site),hit(e.fatherName)), hint='';
       if(!sc){
@@ -2808,7 +2931,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     });
     rateCards.forEach(function(r){ var sc=hit(r.name)*2||hit(r.clientName); if(sc) add('Rate cards',sc,r.name||'Rate card',r.billBasis==='perday'?'billed per day':'',function(){ gsGo('ratecard'); openRcModal(r.id); }); });
     allSites().forEach(function(site){ var sc=hit(site)*2; if(sc) add('Sites',sc,site,siteLocOf(site)?'has a location':'',function(){ gsGo('dashboard'); setTimeout(function(){ gsFlashSite(site); },250); }); });
-    var order=['People','Clients','Invoices','Contracts','Rate cards','Sites'], res=[];
+    var order=['Quick actions','People','Clients','Invoices','Contracts','Rate cards','Sites'], res=[];
     order.forEach(function(g){ out.filter(function(x){ return x.group===g; }).sort(function(a,b){ return b.score-a.score || a.label.localeCompare(b.label); }).slice(0,6).forEach(function(x){ res.push(x); }); });
     return res;
   }
@@ -2820,7 +2943,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
   function gsRender(){
     var box=document.getElementById('gsearchList'), inp=document.getElementById('gsearch'), q=inp.value.trim();
-    if(q.length<2){ box.style.display='none'; inp.setAttribute('aria-expanded','false'); gsItems=[]; gsIdx=-1; return; }
+    if(q.length<2 && q.indexOf('>')!==0){ box.style.display='none'; inp.setAttribute('aria-expanded','false'); gsItems=[]; gsIdx=-1; return; }
     gsItems=gsSearch(q); gsIdx=gsItems.length?0:-1; var h='', last='';
     gsItems.forEach(function(x,i){ if(x.group!==last){ h+='<div class="gs-group">'+x.group+'</div>'; last=x.group; } h+='<button type="button" class="gs-item'+(i===gsIdx?' on':'')+'" role="option" data-gs="'+i+'"><b>'+escapeHtml(x.label)+'</b>'+(x.sub?'<small>'+escapeHtml(x.sub)+'</small>':'')+'</button>'; });
     box.innerHTML=h||'<div class="gs-empty">Nothing found for "'+escapeHtml(q)+'".</div>'; box.style.display=''; inp.setAttribute('aria-expanded','true'); gsPlace();
@@ -2848,7 +2971,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     document.addEventListener('click', function(ev){ if(!ev.target.closest('.gsearch') && !ev.target.closest('#gsearchList')){ document.getElementById('gsearchList').style.display='none'; inp.setAttribute('aria-expanded','false'); } });
     document.addEventListener('keydown', function(ev){
       var tg=(document.activeElement&&document.activeElement.tagName)||'', typing=/INPUT|TEXTAREA|SELECT/.test(tg)||(document.activeElement&&document.activeElement.isContentEditable);
-      if((ev.key==='/' && !typing && !ev.ctrlKey && !ev.metaKey) || ((ev.ctrlKey||ev.metaKey) && String(ev.key).toLowerCase()==='k')){ ev.preventDefault(); document.body.classList.remove('menu'); inp.focus(); inp.select(); }
+      if((ev.key==='/' && !typing && !ev.ctrlKey && !ev.metaKey) || ((ev.ctrlKey||ev.metaKey) && String(ev.key).toLowerCase()==='k')){ ev.preventDefault(); document.body.classList.remove('menu'); if(!inp.value.trim()){ inp.value='>'; gsRender(); } inp.focus(); inp.select(); }
     });
   })();
 
@@ -3055,7 +3178,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 
   function renderSiteFilters(){ setTimeout(refreshSiteLinks,0);
     var sites = allSites();
-    ['empSiteFilter','attSiteFilter'].forEach(function(id){
+    ['empSiteFilter','attSiteFilter','kitSiteFilter'].forEach(function(id){
       var el=document.getElementById(id);
       var cur=el.value;
       el.innerHTML = '<option value="">All sites</option>' + sites.map(function(s){return '<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>';}).join('');
@@ -3113,7 +3236,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         '<td>'+(e.esiApplicable?'<span class="tag ok">Yes</span>':'<span class="tag bad">No</span>')+'</td>'+
         '<td>'+((typeof outstandingBalanceForEmp==='function' && outstandingBalanceForEmp(e.id)>0)?('<span class="tag warn">'+fmtMoney(outstandingBalanceForEmp(e.id))+'</span>'):'—')+'</td>'+
         '<td>'+(e.active===false?'<span class="tag bad">Left'+(e.dol?' '+new Date(e.dol+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'')+'</span>'+(e.leaveReason?'<div class="muted">'+escapeHtml(e.leaveReason)+'</div>':''):'<span class="tag ok">Active</span>')+'</td>'+
-        '<td style="white-space:nowrap"><button class="btn small ghost" data-edit="'+e.id+'">Edit</button> '+((me && me.isOwner)?'<button class="btn small ghost" data-paychg="'+e.id+'">Change pay</button> ':'')+'<button class="btn small ghost" data-idcard="'+e.id+'">ID card</button></td>';
+        '<td style="white-space:nowrap"><button class="btn small ghost" data-edit="'+e.id+'">Edit</button> '+((me && me.isOwner)?'<button class="btn small ghost" data-paychg="'+e.id+'">Change pay</button> ':'')+'<button class="btn small ghost" data-idcard="'+e.id+'">ID card</button> <button class="btn small ghost wa-btn" data-emp-wa="'+e.id+'" title="Send WhatsApp message">WhatsApp</button></td>';
       tbody.appendChild(tr);
     });
     tbody.querySelectorAll('[data-edit]').forEach(function(b){
@@ -3124,6 +3247,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     });
     tbody.querySelectorAll('[data-paychg]').forEach(function(b){
       b.addEventListener('click', function(){ openPayModal(b.dataset.paychg); });
+    });
+    tbody.querySelectorAll('[data-emp-wa]').forEach(function(b){
+      b.addEventListener('click', function(){ var emp=state.employees.find(function(x){ return x.id===b.dataset.empWa; }); if(emp) openWhatsApp(emp.phone, 'Hello '+(emp.name||'')+', this is from Public Force Security Services regarding your duty/payroll.'); });
     });
   }
 
@@ -7508,10 +7634,11 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     document.getElementById('btnRemindAll').style.display=rows.length?'':'none';
     tb.innerHTML=rows.map(function(d){
       var rs=remindersOf(d.client.id), last=rs[rs.length-1], lv=remNextLevel(d.client.id), z=function(v){ return v>0.5?bonusM2(v):'<span class="muted">-</span>'; };
-      return '<tr><td><b>'+escapeHtml(d.client.name||'')+'</b></td><td class="right">'+z(d.buckets[1])+'</td><td class="right">'+z(d.buckets[2])+'</td><td class="right">'+z(d.buckets[3])+'</td><td class="right">'+z(d.buckets[4])+'</td><td class="right"><b>'+bonusM2(d.overdue)+'</b></td><td>'+(last?escapeHtml(new Date(last.sentAt).toLocaleDateString('en-GB'))+' <span class="muted">('+LEVEL_TXT[last.level]+')</span>':'<span class="muted">never</span>')+'</td><td style="white-space:nowrap"><button class="btn small" data-rcv-rem="'+escapeHtml(d.client.id)+'" type="button">Send '+(lv===1?'reminder':LEVEL_TXT[lv].toLowerCase())+'</button> <button class="btn small ghost" data-rcv-stmt="'+escapeHtml(d.client.id)+'" type="button">Statement (PDF)</button></td></tr>';
+      return '<tr><td><b>'+escapeHtml(d.client.name||'')+'</b></td><td class="right">'+z(d.buckets[1])+'</td><td class="right">'+z(d.buckets[2])+'</td><td class="right">'+z(d.buckets[3])+'</td><td class="right">'+z(d.buckets[4])+'</td><td class="right"><b>'+bonusM2(d.overdue)+'</b></td><td>'+(last?escapeHtml(new Date(last.sentAt).toLocaleDateString('en-GB'))+' <span class="muted">('+LEVEL_TXT[last.level]+')</span>':'<span class="muted">never</span>')+'</td><td style="white-space:nowrap"><button class="btn small" data-rcv-rem="'+escapeHtml(d.client.id)+'" type="button">Send '+(lv===1?'reminder':LEVEL_TXT[lv].toLowerCase())+'</button> <button class="btn small ghost" data-rcv-stmt="'+escapeHtml(d.client.id)+'" type="button">Statement (PDF)</button> <button class="btn small ghost wa-btn" data-rcv-wa="'+escapeHtml(d.client.id)+'" data-rcv-amt="'+Math.round(d.overdue)+'" type="button">WhatsApp</button></td></tr>';
     }).join('');
     tb.querySelectorAll('[data-rcv-rem]').forEach(function(b){ b.addEventListener('click', function(){ openReminder(b.dataset.rcvRem); }); });
     tb.querySelectorAll('[data-rcv-stmt]').forEach(function(b){ b.addEventListener('click', function(){ downloadStatement(b.dataset.rcvStmt); }); });
+    tb.querySelectorAll('[data-rcv-wa]').forEach(function(b){ b.addEventListener('click', function(){ var cl=clients.find(function(x){ return x.id===b.dataset.rcvWa; }); if(!cl) return; var amt=Number(b.dataset.rcvAmt)||0; openWhatsApp(cl.phone, 'Dear '+(cl.contact||cl.name||'Team')+', this is a gentle payment reminder from Public Force Security Services regarding overdue invoice(s) totalling Rs. '+amt.toLocaleString('en-IN')+'. Please share the payment details once processed. Thank you.'); }); });
   }
   // everyone overdue, one email each
   var remAllRows=[];
@@ -7837,11 +7964,14 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       tr.innerHTML = '<td>'+escapeHtml(c.name)+'</td><td>'+escapeHtml(c.contact||'—')+'</td><td>'+escapeHtml(c.phone||'—')+'</td>'+
         '<td>'+escapeHtml(c.email||'—')+'</td><td>'+escapeHtml(c.gstin||'—')+'</td>'+
         '<td>'+(c.gstExempt?'<span class="tag ok">Exempt</span>':'<span class="tag warn">Standard</span>')+'</td>'+
-        '<td><button class="btn small ghost" data-client-edit="'+c.id+'">Edit</button></td>';
+        '<td style="white-space:nowrap"><button class="btn small ghost" data-client-edit="'+c.id+'">Edit</button> <button class="btn small ghost wa-btn" data-client-wa="'+c.id+'" title="Message client on WhatsApp">WhatsApp</button></td>';
       tbody.appendChild(tr);
     });
     tbody.querySelectorAll('[data-client-edit]').forEach(function(b){
       b.addEventListener('click', function(){ openClientModal(b.dataset.clientEdit); });
+    });
+    tbody.querySelectorAll('[data-client-wa]').forEach(function(b){
+      b.addEventListener('click', function(){ var cl=clients.find(function(x){ return x.id===b.dataset.clientWa; }); if(cl) openWhatsApp(cl.phone, 'Dear '+(cl.contact||cl.name||'Sir/Madam')+', greetings from Public Force Security Services.'); });
     });
   }
 
@@ -7937,8 +8067,16 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         '<td>'+escapeHtml(i.clientName||'—')+'</td><td>'+escapeHtml(i.month||'—')+'</td><td>'+escapeHtml(i.dueDate||'—')+'</td>'+
         '<td class="right" style="font-weight:700">'+fmtMoney(invShownTotal(i))+(invIsExempt(i)?'<div class="muted" style="font-size:.7rem;font-weight:400">GST exempt</div>':'')+((recd||tdsd)?'<div class="muted" style="font-size:.7rem;font-weight:400">received '+fmtMoney(recd)+(tdsd?' + TDS '+fmtMoney(tdsd):'')+(balI>0.5?' &middot; balance '+fmtMoney(balI):'')+'</div>':'')+'</td>'+
         '<td><span class="tag '+tagClass+'">'+effectiveStatus+'</span>'+(i.emailedAt?'<div class="muted" style="font-size:.72rem;margin-top:.2rem">'+(i.emailKind==='reminder'?'Reminded ':'Emailed ')+new Date(i.emailedAt).toLocaleDateString('en-GB')+'</div>':'')+'</td>'+
-        '<td style="white-space:nowrap"><button class="btn small ghost" data-inv-pdf="'+i.id+'">PDF</button> <button class="btn small ghost" data-inv-pack="'+i.id+'">Billing pack</button> <button class="btn small ghost" data-inv-mail="'+i.id+'">Email</button> '+((canPay()&&i.status!=='draft')?'<button class="btn small ghost" data-inv-pay="'+i.id+'">Payment</button> ':'')+'<button class="btn small ghost" data-inv-edit="'+i.id+'">Edit</button></td>';
+        '<td style="white-space:nowrap"><button class="btn small ghost" data-inv-pdf="'+i.id+'">PDF</button> <button class="btn small ghost" data-inv-pack="'+i.id+'">Billing pack</button> <button class="btn small ghost" data-inv-mail="'+i.id+'">Email</button> <button class="btn small ghost wa-btn" data-inv-wa="'+i.id+'" title="Share invoice update on WhatsApp">WhatsApp</button> '+((canPay()&&i.status!=='draft')?'<button class="btn small ghost" data-inv-pay="'+i.id+'">Payment</button> ':'')+'<button class="btn small ghost" data-inv-edit="'+i.id+'">Edit</button></td>';
       tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('[data-inv-wa]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var inv=invoices.find(function(x){ return x.id===b.dataset.invWa; }); if(!inv) return;
+        var cl=clients.find(function(x){ return x.id===inv.clientId; })||{};
+        var msg='Dear '+(cl.contact||cl.name||inv.clientName||'Team')+', Invoice '+(inv.invoiceNo||'')+' for '+(inv.month?xMonthLabel(inv.month):'')+' (Amount: Rs. '+Math.round(invShownTotal(inv)).toLocaleString('en-IN')+(inv.dueDate?', Due: '+inv.dueDate:'')+') has been generated. Please let us know if you need any assistance. — Public Force Security Services';
+        openWhatsApp(cl.phone, msg);
+      });
     });
     tbody.querySelectorAll('[data-inv-edit]').forEach(function(b){
       b.addEventListener('click', function(){ openInvoiceModal(b.dataset.invEdit); });
@@ -11823,6 +11961,240 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     });
     document.getElementById('btnEmSend').addEventListener('click', sendGeneralEmail);
   })();
+
+
+  /* ---------- One-click WhatsApp helper ---------- */
+  function waCleanPhone(raw){
+    var d=String(raw||'').replace(/\D/g,'');
+    if(!d) return '';
+    if(d.length===11 && d[0]==='0') d=d.slice(1);
+    if(d.length===10) d='91'+d;
+    return d.length>=10 ? d : '';
+  }
+  function openWhatsApp(phone, message){
+    var p=waCleanPhone(phone);
+    if(!p){ toast('No valid phone number saved. Add a 10-digit phone number first.'); return; }
+    var url='https://wa.me/'+p+(message?('?text='+encodeURIComponent(message)):'');
+    window.open(url, '_blank', 'noopener');
+  }
+
+  /* ---------- Uniform & Kit Tracker (Admin & Manager) ---------- */
+  var uniformKits=[];
+  var KIT_CATALOG=[
+    {id:'shirt',   label:'Uniform Shirt',       cost:450},
+    {id:'trouser', label:'Uniform Trouser',     cost:500},
+    {id:'shoes',   label:'Safety Shoes',        cost:850},
+    {id:'belt',    label:'Belt & Buckle',       cost:150},
+    {id:'cap',     label:'Cap / Beret',         cost:120},
+    {id:'lanyard', label:'Lanyard & Whistle',   cost:80},
+    {id:'baton',   label:'Baton / Torch',       cost:250},
+    {id:'hkgear',  label:'Housekeeping Apron',  cost:300}
+  ];
+  function kitEmpOf(k){ return state.employees.find(function(e){ return e.id===k.empId; })||null; }
+  function kitNeedsRecovery(k){
+    if(k.status!=='issued') return false;
+    var e=kitEmpOf(k);
+    return !!(e && e.active===false);
+  }
+  function kitsRecoveryDue(){ return uniformKits.filter(kitNeedsRecovery); }
+
+  function subscribeKits(){
+    if(!db){
+      try{ uniformKits=JSON.parse(localStorage.getItem('pfssUniformKits')||'[]'); }catch(e){ uniformKits=[]; }
+      renderKitsTable(); return;
+    }
+    try{
+      db.collection('uniformKits').onSnapshot(function(snap){
+        uniformKits=snap.docs.map(function(d){ return Object.assign({id:d.id}, snapData(d)); });
+        renderKitsTable();
+      }, function(){ renderKitsTable(); });
+    }catch(e){ renderKitsTable(); }
+  }
+
+  function renderKitsTable(){
+    var tbody=document.querySelector('#kitTable tbody'); if(!tbody) return;
+    var activeIssued=0, recVal=0, totalVal=0, settled=0;
+    uniformKits.forEach(function(k){
+      var c=Number(k.cost)||0;
+      if(k.status==='issued'){
+        totalVal+=c;
+        if(kitNeedsRecovery(k)) recVal+=c; else activeIssued++;
+      } else { settled++; }
+    });
+    var setTxt=function(id,v){ var x=document.getElementById(id); if(x) x.textContent=v; };
+    setTxt('kitStatIssued', activeIssued);
+    setTxt('kitStatRecovery', fmtMoney(recVal));
+    setTxt('kitStatValue', fmtMoney(totalVal));
+    setTxt('kitStatReturned', settled);
+
+    var q=(document.getElementById('kitSearch').value||'').toLowerCase().trim();
+    var siteF=document.getElementById('kitSiteFilter').value;
+    var stF=document.getElementById('kitStatusFilter').value;
+
+    var rows=uniformKits.filter(function(k){
+      var e=kitEmpOf(k), site=(e&&e.site)||k.site||'', name=(e&&e.name)||k.empName||'', code=(e&&e.empCode)||k.empCode||'';
+      var isRec=kitNeedsRecovery(k);
+      if(siteF && site!==siteF) return false;
+      if(stF==='recovery' && !isRec) return false;
+      else if(stF==='issued' && (k.status!=='issued' || isRec)) return false;
+      else if(stF && stF!=='recovery' && stF!=='issued' && k.status!==stF) return false;
+      if(q){
+        var itemsTxt=(k.items||[]).map(function(x){ return x.label; }).join(' ')+' '+(k.custom||'');
+        var hay=(name+' '+code+' '+site+' '+itemsTxt+' '+(k.notes||'')).toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    }).sort(function(a,b){
+      var ra=kitNeedsRecovery(a)?0:1, rb=kitNeedsRecovery(b)?0:1;
+      if(ra!==rb) return ra-rb;
+      return String(b.issueDate||'').localeCompare(String(a.issueDate||''));
+    });
+
+    tbody.innerHTML='';
+    document.getElementById('kitEmpty').style.display=rows.length?'none':'';
+    rows.forEach(function(k){
+      var e=kitEmpOf(k), name=(e&&e.name)||k.empName||'—', code=(e&&e.empCode)||k.empCode||'', site=(e&&e.site)||k.site||'—', phone=(e&&e.phone)||'';
+      var isRec=kitNeedsRecovery(k);
+      var itemList=(k.items||[]).map(function(x){ return x.label; }); if(k.custom) itemList.push(k.custom);
+      var stTag = isRec ? '<span class="tag bad">Recovery due</span>' :
+        k.status==='issued' ? '<span class="tag info">Issued</span>' :
+        k.status==='returned' ? '<span class="tag ok">Returned</span>' :
+        k.status==='recovered' ? '<span class="tag warn">Recovered</span>' :
+        '<span class="tag mute">Waived</span>';
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td><b>'+escapeHtml(name)+'</b>'+(code?'<div class="muted" style="font-size:.76rem">'+escapeHtml(code)+(e&&e.active===false?' · Left':'')+'</div>':'')+'</td>'+
+        '<td>'+escapeHtml(site)+'</td>'+
+        '<td>'+escapeHtml(k.issueDate||'—')+'</td>'+
+        '<td style="white-space:normal;min-width:180px">'+escapeHtml(itemList.join(', ')||'—')+(k.notes?'<div class="muted" style="font-size:.76rem">'+escapeHtml(k.notes)+'</div>':'')+'</td>'+
+        '<td class="right"><b>'+fmtMoney(k.cost)+'</b></td>'+
+        '<td>'+stTag+(k.returnDate?'<div class="muted" style="font-size:.74rem">'+escapeHtml(k.returnDate)+'</div>':'')+'</td>'+
+        '<td style="white-space:nowrap">'+(k.status==='issued'?'<button class="btn small ghost" data-kit-ret="'+k.id+'" type="button">Mark returned</button> ':'')+'<button class="btn small ghost" data-kit-edit="'+k.id+'" type="button">Edit</button> <button class="btn small ghost wa-btn" data-kit-wa="'+k.id+'" type="button">WhatsApp</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('[data-kit-edit]').forEach(function(b){ b.addEventListener('click', function(){ openKitModal(b.dataset.kitEdit); }); });
+    tbody.querySelectorAll('[data-kit-ret]').forEach(function(b){ b.addEventListener('click', function(){ quickReturnKit(b.dataset.kitRet); }); });
+    tbody.querySelectorAll('[data-kit-wa]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var k=uniformKits.find(function(x){ return x.id===b.dataset.kitWa; }); if(!k) return;
+        var e=kitEmpOf(k), nm=(e&&e.name)||k.empName||'', ph=(e&&e.phone)||'';
+        var itemsTxt=(k.items||[]).map(function(x){ return x.label; }).join(', ');
+        var msg=kitNeedsRecovery(k)
+          ? 'Hello '+nm+', please return your issued Public Force Security Services uniform/kit ('+itemsTxt+') to the office to avoid a deduction of Rs. '+Math.round(Number(k.cost)||0).toLocaleString('en-IN')+' from your final settlement.'
+          : 'Hello '+nm+', regarding your Public Force Security Services uniform/kit ('+itemsTxt+'). Please contact the office.';
+        openWhatsApp(ph, msg);
+      });
+    });
+  }
+
+  function kitRecalcTotal(){
+    var sum=0;
+    document.querySelectorAll('#kitItemsGrid .kit-item').forEach(function(row){
+      var cb=row.querySelector('input[type="checkbox"]'), num=row.querySelector('input[type="number"]');
+      if(cb && cb.checked) sum+=(Number(num.value)||0);
+    });
+    document.getElementById('kitCost').value=Math.round(sum);
+  }
+  function syncKitStatusUI(){
+    var st=document.getElementById('kitStatus').value;
+    document.getElementById('kitRetWrap').style.display=(st==='issued')?'none':'';
+  }
+  function openKitModal(id){
+    var k=id?uniformKits.find(function(x){ return x.id===id; }):null;
+    var el=function(i){ return document.getElementById(i); };
+    el('kitModalTitle').textContent=k?'Edit uniform / kit':'Issue uniform / kit';
+    el('kitId').value=id||'';
+    var emps=state.employees.slice().sort(compareByEmpCode);
+    el('kitEmp').innerHTML='<option value="">Select employee...</option>'+emps.map(function(e){
+      return '<option value="'+escapeHtml(e.id)+'">'+escapeHtml((e.empCode?e.empCode+' — ':'')+e.name+(e.site?' ('+e.site+')':'')+(e.active===false?' [Left]':''))+'</option>';
+    }).join('');
+    el('kitEmp').value=k?(k.empId||''):'';
+    el('kitDate').value=k?(k.issueDate||xToday()):xToday();
+    var savedMap={}; ((k&&k.items)||[]).forEach(function(x){ savedMap[x.id]=x.cost; });
+    el('kitItemsGrid').innerHTML=KIT_CATALOG.map(function(it){
+      var on=k?(savedMap[it.id]!==undefined):(it.id==='shirt'||it.id==='trouser'||it.id==='shoes'||it.id==='belt');
+      var cost=k&&savedMap[it.id]!==undefined?savedMap[it.id]:it.cost;
+      return '<div class="kit-item"><label><input type="checkbox" data-kid="'+it.id+'" '+(on?'checked':'')+'> '+escapeHtml(it.label)+'</label><input type="number" data-kcost="'+it.id+'" value="'+cost+'" min="0" step="10" aria-label="'+escapeHtml(it.label)+' cost"></div>';
+    }).join('');
+    el('kitCustom').value=k?(k.custom||''):'';
+    el('kitCost').value=k?(Number(k.cost)||0):'';
+    if(!k) kitRecalcTotal();
+    el('kitStatus').value=k?(k.status||'issued'):'issued';
+    el('kitRetDate').value=k?(k.returnDate||''):'';
+    el('kitNotes').value=k?(k.notes||''):'';
+    el('kitErr').textContent='';
+    el('btnDeleteKit').style.display=k?'':'none';
+    syncKitStatusUI();
+    el('kitModalBg').classList.add('show');
+  }
+  async function saveKit(){
+    var el=function(i){ return document.getElementById(i); }, err=el('kitErr'); err.textContent='';
+    var id=el('kitId').value, empId=el('kitEmp').value, dt=el('kitDate').value;
+    if(!empId){ err.textContent='Choose an employee.'; return; }
+    if(!dt){ err.textContent='Choose the issue date.'; return; }
+    var emp=state.employees.find(function(e){ return e.id===empId; })||{};
+    var items=[];
+    document.querySelectorAll('#kitItemsGrid .kit-item').forEach(function(row){
+      var cb=row.querySelector('input[type="checkbox"]'), num=row.querySelector('input[type="number"]');
+      if(cb && cb.checked){
+        var cat=KIT_CATALOG.find(function(c){ return c.id===cb.dataset.kid; });
+        items.push({id:cb.dataset.kid, label:cat?cat.label:cb.dataset.kid, cost:Number(num.value)||0});
+      }
+    });
+    var custom=el('kitCustom').value.trim();
+    if(!items.length && !custom){ err.textContent='Tick at least one item or enter a custom item.'; return; }
+    var st=el('kitStatus').value;
+    var data={
+      empId:empId, empCode:emp.empCode||'', empName:emp.name||'', site:emp.site||'',
+      issueDate:dt, items:items, custom:custom, cost:Math.round(Number(el('kitCost').value)||0),
+      status:st, returnDate:st==='issued'?'':(el('kitRetDate').value||xToday()), notes:el('kitNotes').value.trim(),
+      updatedAt:Date.now()
+    };
+    try{
+      if(db){
+        if(id) await db.doc('uniformKits/'+id).update(data);
+        else await db.collection('uniformKits').add(data);
+      } else {
+        if(id){ var idx=uniformKits.findIndex(function(x){ return x.id===id; }); if(idx>-1) uniformKits[idx]=Object.assign({id:id},data); }
+        else uniformKits.unshift(Object.assign({id:'kit_'+Date.now()},data));
+        try{ localStorage.setItem('pfssUniformKits', JSON.stringify(uniformKits)); }catch(e2){}
+        renderKitsTable();
+      }
+      toast('Uniform / kit record saved.');
+      el('kitModalBg').classList.remove('show');
+    }catch(e){ err.textContent='Could not save: '+((e&&(e.code||e.message))||'error'); }
+  }
+  async function quickReturnKit(id){
+    var k=uniformKits.find(function(x){ return x.id===id; }); if(!k) return;
+    if(!confirm('Mark uniform/kit for '+(k.empName||'this employee')+' as returned?')) return;
+    try{
+      if(db) await db.doc('uniformKits/'+id).update({status:'returned', returnDate:xToday(), updatedAt:Date.now()});
+      else { k.status='returned'; k.returnDate=xToday(); try{ localStorage.setItem('pfssUniformKits', JSON.stringify(uniformKits)); }catch(e2){} renderKitsTable(); }
+      toast('Marked as returned.');
+    }catch(e){ toast('Could not update.'); }
+  }
+  async function deleteKit(){
+    var id=document.getElementById('kitId').value; if(!id) return;
+    if(!confirm('Delete this uniform/kit record?')) return;
+    try{
+      if(db) await db.doc('uniformKits/'+id).delete();
+      else { uniformKits=uniformKits.filter(function(x){ return x.id!==id; }); try{ localStorage.setItem('pfssUniformKits', JSON.stringify(uniformKits)); }catch(e2){} renderKitsTable(); }
+      toast('Record deleted.');
+      document.getElementById('kitModalBg').classList.remove('show');
+    }catch(e){ toast('Could not delete.'); }
+  }
+  function setupKitsUI(){
+    var b=document.getElementById('btnAddKit'); if(!b) return;
+    b.addEventListener('click', function(){ openKitModal(null); });
+    document.getElementById('kitModalClose').addEventListener('click', function(){ document.getElementById('kitModalBg').classList.remove('show'); });
+    document.getElementById('btnSaveKit').addEventListener('click', saveKit);
+    document.getElementById('btnDeleteKit').addEventListener('click', deleteKit);
+    document.getElementById('kitStatus').addEventListener('change', syncKitStatusUI);
+    document.getElementById('kitItemsGrid').addEventListener('change', kitRecalcTotal);
+    document.getElementById('kitItemsGrid').addEventListener('input', kitRecalcTotal);
+    document.getElementById('kitSearch').addEventListener('input', renderKitsTable);
+    document.getElementById('kitSiteFilter').addEventListener('change', renderKitsTable);
+    document.getElementById('kitStatusFilter').addEventListener('change', renderKitsTable);
+  }
 
   init();
 })();
