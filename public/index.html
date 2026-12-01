@@ -379,6 +379,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 :root[data-look]:not([data-look="register"]) #tabs-settings{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E");--ic:#64748B}
 :root[data-look]:not([data-look="register"]) #tabs-email{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E");--ic:#2563EB}
 :root[data-look]:not([data-look="register"]) #tabs-kits{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z'/%3E%3C/svg%3E");--ic:#0D9488}
+:root[data-look]:not([data-look="register"]) #tabs-expenses{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2'/%3E%3Cpath d='M21 12h-5a2 2 0 0 0 0 4h5v-4z'/%3E%3C/svg%3E");--ic:#D97706}
 
 @media (max-width:900px){
   .looksel select{max-width:122px;padding-right:22px;font-size:12px;min-height:32px}
@@ -529,8 +530,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     <button class="navbtn" id="tabs-payroll" data-tab="payroll">Payroll</button>
     <button class="navbtn" id="tabs-advances" data-tab="advances">Advances</button>
     <button class="navbtn" id="tabs-compliance" data-tab="compliance">Compliance</button>
-    <div class="grp">Billing</div>
+    <div class="grp">Billing &amp; Finance</div>
     <button class="navbtn" id="tabs-invoicing" data-tab="invoicing">Invoicing</button>
+    <button class="navbtn" id="tabs-expenses" data-tab="expenses">Expenses</button>
     <button class="navbtn" id="tabs-contracts" data-tab="contracts">Contracts</button>
     <button class="navbtn" id="tabs-ratecard" data-tab="ratecard">Rate Card</button>
     <div class="grp">Admin</div>
@@ -1174,6 +1176,63 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 
     
   
+  
+  <!-- COMPANY & GROWTH EXPENSES -->
+  <section id="tab-expenses" style="display:none">
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat"><b id="expStatTotal">₹0</b><span id="expStatTotalLbl">Filtered total spend</span></div>
+        <div class="stat"><b id="expStatGrowth" style="color:var(--brand)">₹0</b><span>Company growth &amp; marketing</span></div>
+        <div class="stat"><b id="expStatOps">₹0</b><span>Operations &amp; overhead</span></div>
+        <div class="stat"><b id="expStatSite">₹0</b><span>Site / client expenses</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="expChartCard" style="display:none">
+      <h2 style="margin:0 0 .5rem">Spend by category</h2>
+      <div id="expCatBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2 style="margin:0">Company &amp; growth expenses</h2>
+          <p class="muted" style="margin:.2rem 0 0">Track all company-related spend—office overhead, licences, travel, site consumables, and investments toward company growth.</p>
+        </div>
+        <div class="row" style="gap:.5rem;flex:none">
+          <button class="btn ghost" id="btnExpCsv" type="button">Download CSV</button>
+          <button class="btn" id="btnAddExp" type="button">+ Add expense</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:1rem">
+        <div class="field grow"><label for="expSearch">Search</label><input id="expSearch" placeholder="Vendor, description, bill #, site..."></div>
+        <div class="field" style="max-width:170px"><label for="expMonthFilter">Month (clear = all)</label><input type="month" id="expMonthFilter"></div>
+        <div class="field"><label for="expTypeFilter">Type</label>
+          <select id="expTypeFilter">
+            <option value="">All types</option>
+            <option value="growth">Company growth</option>
+            <option value="ops">Operations &amp; overhead</option>
+            <option value="site">Site / client expense</option>
+          </select>
+        </div>
+        <div class="field"><label for="expCatFilter">Category</label><select id="expCatFilter"><option value="">All categories</option></select></div>
+        <div class="field"><label for="expModeFilter">Payment mode</label>
+          <select id="expModeFilter">
+            <option value="">All modes</option>
+            <option>UPI</option><option>Bank transfer</option><option>Card</option><option>Cash</option><option>Cheque</option>
+          </select>
+        </div>
+      </div>
+      <div class="scrollx">
+        <table id="expTable">
+          <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Vendor / Details</th><th>Site</th><th>Mode</th><th class="right">Amount</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="expEmpty" style="display:none">No expenses recorded for this filter. Click "+ Add expense" to log one.</div>
+    </div>
+  </section>
+
   <!-- UNIFORM & KIT TRACKER -->
   <section id="tab-kits" style="display:none">
     <div class="card">
@@ -2161,6 +2220,53 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 </div>
 
 
+
+<!-- Company Expense modal -->
+<div class="modal-bg" id="expModalBg">
+  <div class="modal" style="max-width:640px">
+    <button class="close-x" id="expModalClose">&times;</button>
+    <h3 id="expModalTitle">Add company expense</h3>
+    <input type="hidden" id="expId">
+    <div class="row">
+      <div class="field"><label for="expDate">Date *</label><input type="date" id="expDate"></div>
+      <div class="field grow"><label for="expType">Expense type *</label>
+        <select id="expType">
+          <option value="growth">Company growth (marketing, sales, expansion)</option>
+          <option value="ops">Operations &amp; overhead (office, travel, legal, IT)</option>
+          <option value="site">Site / client expense (consumables, gear)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <div class="field grow"><label for="expCategory">Category *</label><select id="expCategory"></select></div>
+      <div class="field"><label for="expAmount">Amount (₹) *</label><input type="number" id="expAmount" min="0" step="0.01"></div>
+      <div class="field" style="max-width:130px"><label for="expGst">GST incl. (₹)</label><input type="number" id="expGst" min="0" step="0.01" placeholder="0"></div>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <div class="field grow"><label for="expVendor">Vendor / Paid to *</label><input id="expVendor" placeholder="e.g. Google Ads, Landlord, Fuel Pump, Supplier"></div>
+      <div class="field"><label for="expSite">Site (optional)</label><select id="expSite"><option value="">Company-wide</option></select></div>
+    </div>
+    <div class="field" style="margin-top:.5rem"><label for="expDesc">Description / Purpose</label><input id="expDesc" placeholder="e.g. November lead campaign, office rent, client tender fee"></div>
+    <div class="row" style="margin-top:.5rem">
+      <div class="field"><label for="expMode">Paid via</label>
+        <select id="expMode"><option>UPI</option><option>Bank transfer</option><option>Card</option><option>Cash</option><option>Cheque</option></select>
+      </div>
+      <div class="field"><label for="expRef">Bill # / UTR / Ref</label><input id="expRef" placeholder="Optional"></div>
+      <div class="field"><label for="expPaidBy">Paid by</label><input id="expPaidBy" placeholder="Name"></div>
+    </div>
+    <div class="field" style="margin-top:.5rem">
+      <label for="expFile">Bill / Receipt (image or PDF, optional)</label>
+      <input type="file" id="expFile" accept="image/*,application/pdf">
+      <div id="expCurDoc" class="muted" style="margin-top:.25rem"></div>
+    </div>
+    <div id="expErr" style="color:var(--bad);min-height:1.2em;margin-top:.4rem" role="alert"></div>
+    <div class="row" style="margin-top:.8rem;justify-content:flex-end">
+      <button class="btn ghost" id="btnDeleteExp" type="button" style="display:none">Delete</button>
+      <button class="btn" id="btnSaveExp" type="button">Save expense</button>
+    </div>
+  </div>
+</div>
+
 <!-- Uniform & Kit modal -->
 <div class="modal-bg" id="kitModalBg">
   <div class="modal" style="max-width:680px">
@@ -2242,8 +2348,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 
   /* ---------- history: a change log (who changed what) and a recycle bin (deleted records are kept for 30 days) ---------- */
   var dbRaw=null;
-  var LOG_COLS={statPayments:1,employees:1,invoices:1,invoicePayments:1,clients:1,contracts:1,rateCards:1,advances:1,uniformKits:1,payrollRuns:1,bonusPayments:1,attendance:1,settings:1,monthLocks:1};
-  var BIN_COLS={employees:'Employee',invoices:'Invoice',invoicePayments:'Payment',clients:'Client',contracts:'Contract',rateCards:'Rate card',advances:'Advance',uniformKits:'Uniform kit'};
+  var LOG_COLS={statPayments:1,employees:1,invoices:1,invoicePayments:1,clients:1,contracts:1,rateCards:1,advances:1,uniformKits:1,companyExpenses:1,payrollRuns:1,bonusPayments:1,attendance:1,settings:1,monthLocks:1};
+  var BIN_COLS={employees:'Employee',invoices:'Invoice',invoicePayments:'Payment',clients:'Client',contracts:'Contract',rateCards:'Rate card',advances:'Advance',uniformKits:'Uniform kit',companyExpenses:'Expense'};
   var LOG_NOISE={emailedAt:1,emailedTo:1,emailKind:1,emailedFiles:1,fingerprints:1,numberHistory:1,updatedAt:1};
   var BIN_DAYS=30, LOG_DAYS=400;
   function histWho(){ return (me&&(me.name||me.email))||''; }
@@ -2257,6 +2363,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     if(col==='rateCards') return 'Rate card '+(d.name||id);
     if(col==='advances') return 'Advance '+(d.name||d.empName||id);
     if(col==='uniformKits') return 'Uniform kit '+(d.empName||id)+(d.cost?' ('+fmtMoney(Number(d.cost))+')':'');
+    if(col==='companyExpenses') return 'Expense '+(d.vendor||d.category||id)+(d.amount?' ('+fmtMoney(Number(d.amount))+')':'');
     if(col==='payrollRuns') return 'Payroll '+(d.ym||id)+(d.status?' ('+d.status+')':'');
     if(col==='bonusPayments') return 'Bonus payments '+(d.name||id);
     if(col==='attendance'){ var eid=String(id).split('_')[0], e=(state.employees||[]).find(function(x){ return x.id===eid; }); return 'Attendance '+(e?e.name:eid)+' '+(String(id).split('_')[1]||'').replace(/^(\d{4})(\d{2})$/,'$1-$2'); }
@@ -2427,6 +2534,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     setupAdvancesUI();
     subscribeKits();
     setupKitsUI();
+    subscribeExpenses();
+    setupExpensesUI();
     subscribeClients();
     subscribeInvoices();
     setupClientUI();
@@ -2533,7 +2642,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
 
   // ---------- TABS ----------
-  var TAB_TITLES = {kits:'Uniform & Kit', email:'Email', history:'History', summary:'Monthly summary', dashboard:'Dashboard', employees:'Employees', attendance:'Attendance', roster:'Duty Roster', payroll:'Payroll', advances:'Advances', ratecard:'Rate Card', invoicing:'Invoicing', contracts:'Contracts', compliance:'Compliance', settings:'Settings', cycle:'Pay cycle'};
+  var TAB_TITLES = {expenses:'Expenses', kits:'Uniform & Kit', email:'Email', history:'History', summary:'Monthly summary', dashboard:'Dashboard', employees:'Employees', attendance:'Attendance', roster:'Duty Roster', payroll:'Payroll', advances:'Advances', ratecard:'Rate Card', invoicing:'Invoicing', contracts:'Contracts', compliance:'Compliance', settings:'Settings', cycle:'Pay cycle'};
   function setupTabs(){
     var btns=document.querySelectorAll('.side .navbtn');
     btns.forEach(function(b){
@@ -2541,7 +2650,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         btns.forEach(function(x){x.classList.remove('on');});
         b.classList.add('on');
         document.getElementById('pageTitle').textContent = TAB_TITLES[b.dataset.tab]||'';
-        ['dashboard','cycle','employees','attendance','roster','payroll','advances','ratecard','invoicing','contracts','compliance','summary','history','settings','email','kits'].forEach(function(t){
+        ['dashboard','cycle','employees','attendance','roster','payroll','advances','ratecard','invoicing','contracts','compliance','summary','history','settings','email','kits','expenses'].forEach(function(t){
           document.getElementById('tab-'+t).style.display = (t===b.dataset.tab)?'':'none';
         });
         document.body.classList.remove('menu');
@@ -2552,6 +2661,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         if(b.dataset.tab==='history'){ openHistory(); }
         if(b.dataset.tab==='email'){ openEmailTab(); }
         if(b.dataset.tab==='kits'){ renderKitsTable(); }
+        if(b.dataset.tab==='expenses'){ renderExpensesTable(); }
         refreshSiteLinks();
       });
     });
@@ -2636,6 +2746,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   // ---- the status of each site, for the colour of its pin and its row
   function siteStatusData(onDuty){
     var today=new Date().toISOString().slice(0,10), req=(state.settings&&state.settings.siteRequirements)||{}, out={};
+    (typeof companyExpenses!=='undefined'?companyExpenses:[]).forEach(function(ex){
+      var sc=Math.max(hit(ex.vendor)*2, hit(ex.category), hit(ex.desc), hit(ex.ref), (d.length>=3&&String(Math.round(Number(ex.amount)||0)).indexOf(d)>-1)?1:0);
+      if(sc) add('Expenses',sc,(ex.vendor||ex.category||'Expense')+' · '+fmtMoney(ex.amount),[ex.date,ex.category,ex.site].filter(Boolean).join(' · '),function(){ gsGo('expenses'); openExpModal(ex.id); });
+    });
     allSites().forEach(function(site){
       var deployed=onDuty?(onDuty[site]||0):state.employees.filter(function(e){ return e.active!==false && e.site===site; }).length, cs=contracts.filter(function(k){ return k.site===site; });
       var r=req[site]||{}, need=(Number(r.day)||0)+(Number(r.night)||0);
@@ -2886,6 +3000,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     {label:'+ Add client', sub:'Add a new client company', kw:'add client new customer company', go:function(){ gsGo('invoicing'); var b=document.getElementById('btnAddClient'); if(b) b.click(); }},
     {label:'+ New rate card', sub:'Build a client rate card quote', kw:'new rate card quote pricing', go:function(){ gsGo('ratecard'); var b=document.getElementById('btnAddRc'); if(b) b.click(); }},
     {label:'+ Issue uniform / kit', sub:'Record uniform, shoes, or gear issued', kw:'issue uniform kit shoes gear', go:function(){ gsGo('kits'); openKitModal(null); }},
+    {label:'+ Add company expense', sub:'Record company, growth, or operational expense', kw:'add expense spend growth marketing cost bill overhead', go:function(){ gsGo('expenses'); openExpModal(null); }},
     {label:'+ New salary advance', sub:'Record an employee advance or loan', kw:'new advance loan salary', go:function(){ gsGo('advances'); var b=document.getElementById('btnAddAdvance'); if(b) b.click(); }},
     {label:'Compose email', sub:'Write and send an email from Public Force', kw:'compose email send mail write message', go:function(){ gsGo('email'); setTimeout(function(){ var x=document.getElementById('emTo'); if(x) x.focus(); },120); }},
     {label:'Open pay cycle', sub:'Run, calculate, or approve monthly payroll', kw:'pay cycle run payroll calculate approve', go:function(){ gsGo('cycle'); }},
@@ -2931,7 +3046,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     });
     rateCards.forEach(function(r){ var sc=hit(r.name)*2||hit(r.clientName); if(sc) add('Rate cards',sc,r.name||'Rate card',r.billBasis==='perday'?'billed per day':'',function(){ gsGo('ratecard'); openRcModal(r.id); }); });
     allSites().forEach(function(site){ var sc=hit(site)*2; if(sc) add('Sites',sc,site,siteLocOf(site)?'has a location':'',function(){ gsGo('dashboard'); setTimeout(function(){ gsFlashSite(site); },250); }); });
-    var order=['Quick actions','People','Clients','Invoices','Contracts','Rate cards','Sites'], res=[];
+    var order=['Quick actions','People','Clients','Invoices','Expenses','Contracts','Rate cards','Sites'], res=[];
     order.forEach(function(g){ out.filter(function(x){ return x.group===g; }).sort(function(a,b){ return b.score-a.score || a.label.localeCompare(b.label); }).slice(0,6).forEach(function(x){ res.push(x); }); });
     return res;
   }
@@ -12194,6 +12309,227 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     document.getElementById('kitSearch').addEventListener('input', renderKitsTable);
     document.getElementById('kitSiteFilter').addEventListener('change', renderKitsTable);
     document.getElementById('kitStatusFilter').addEventListener('change', renderKitsTable);
+  }
+
+
+  /* ---------- Company & Growth Expenses ---------- */
+  var companyExpenses=[];
+  var EXP_CATEGORIES=[
+    {type:'growth', label:'Marketing & Ads'},
+    {type:'growth', label:'Sales & Business Dev'},
+    {type:'growth', label:'Website, Branding & Tech'},
+    {type:'growth', label:'Tenders, EMD & Proposals'},
+    {type:'growth', label:'Recruitment & Training'},
+    {type:'growth', label:'New Equipment / Expansion'},
+    {type:'ops',    label:'Office Rent & Utilities'},
+    {type:'ops',    label:'Travel, Fuel & Conveyance'},
+    {type:'ops',    label:'Software & Subscriptions'},
+    {type:'ops',    label:'Legal, Licences & CA Fees'},
+    {type:'ops',    label:'Uniforms & Gear Purchase'},
+    {type:'ops',    label:'Staff Welfare & Misc'},
+    {type:'ops',    label:'Bank Charges & Interest'},
+    {type:'site',   label:'Site Consumables / Housekeeping'},
+    {type:'site',   label:'Site Petty Cash / Maintenance'},
+    {type:'ops',    label:'Other Company Expense'}
+  ];
+  var EXP_TYPE_META={
+    growth:{label:'Growth', cls:'info'},
+    ops:{label:'Operations', cls:'mute'},
+    site:{label:'Site', cls:'warn'}
+  };
+
+  function subscribeExpenses(){
+    if(!db){
+      try{ companyExpenses=JSON.parse(localStorage.getItem('pfssCompanyExpenses')||'[]'); }catch(e){ companyExpenses=[]; }
+      renderExpensesTable(); return;
+    }
+    try{
+      db.collection('companyExpenses').onSnapshot(function(snap){
+        companyExpenses=snap.docs.map(function(d){ return Object.assign({id:d.id}, snapData(d)); });
+        renderExpensesTable();
+      }, function(){ renderExpensesTable(); });
+    }catch(e){ renderExpensesTable(); }
+  }
+
+  function expFilteredRows(){
+    var q=(document.getElementById('expSearch').value||'').toLowerCase().trim();
+    var mF=document.getElementById('expMonthFilter').value||'';
+    var tF=document.getElementById('expTypeFilter').value||'';
+    var cF=document.getElementById('expCatFilter').value||'';
+    var pF=document.getElementById('expModeFilter').value||'';
+    return companyExpenses.filter(function(x){
+      if(mF && String(x.date||'').slice(0,7)!==mF) return false;
+      if(tF && x.type!==tF) return false;
+      if(cF && x.category!==cF) return false;
+      if(pF && x.mode!==pF) return false;
+      if(q){
+        var hay=(String(x.vendor||'')+' '+String(x.category||'')+' '+String(x.desc||'')+' '+String(x.ref||'')+' '+String(x.site||'')+' '+String(x.paidBy||'')).toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')) || (b.updatedAt||0)-(a.updatedAt||0); });
+  }
+
+  function renderExpensesTable(){
+    var tbody=document.querySelector('#expTable tbody'); if(!tbody) return;
+    var rows=expFilteredRows(), mF=document.getElementById('expMonthFilter').value||'';
+    var tot=0, gr=0, op=0, si=0, byCat={};
+    rows.forEach(function(x){
+      var a=Number(x.amount)||0; tot+=a;
+      if(x.type==='growth') gr+=a; else if(x.type==='site') si+=a; else op+=a;
+      var k=x.category||'Other'; byCat[k]=(byCat[k]||0)+a;
+    });
+    var setTxt=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; };
+    setTxt('expStatTotal', fmtMoney(tot));
+    setTxt('expStatTotalLbl', mF ? ('Spend in '+xMonthLabel(mF)) : 'Total spend (filtered)');
+    setTxt('expStatGrowth', fmtMoney(gr));
+    setTxt('expStatOps', fmtMoney(op));
+    setTxt('expStatSite', fmtMoney(si));
+
+    // Category spend bars
+    var chartCard=document.getElementById('expChartCard'), barsBox=document.getElementById('expCatBars');
+    var catEntries=Object.keys(byCat).map(function(k){ return {k:k, v:byCat[k]}; }).sort(function(a,b){ return b.v-a.v; }).slice(0,6);
+    if(chartCard && barsBox){
+      chartCard.style.display=catEntries.length?'':'none';
+      var mx=Math.max(1, catEntries.length?catEntries[0].v:1);
+      barsBox.innerHTML=catEntries.map(function(c){
+        var pct=Math.max(3, Math.round(c.v/mx*100));
+        return '<div class="age-row" style="grid-template-columns:190px 1fr 100px"><span>'+escapeHtml(c.k)+'</span><span class="age-bar"><i style="width:'+pct+'%;background:var(--brand)"></i></span><span style="text-align:right;font-weight:600">'+fmtMoney(c.v)+'</span></div>';
+      }).join('');
+    }
+
+    tbody.innerHTML='';
+    document.getElementById('expEmpty').style.display=rows.length?'none':'';
+    rows.forEach(function(x){
+      var tm=EXP_TYPE_META[x.type]||EXP_TYPE_META.ops;
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td style="white-space:nowrap">'+escapeHtml(x.date||'—')+'</td>'+
+        '<td><span class="tag '+tm.cls+'">'+tm.label+'</span></td>'+
+        '<td>'+escapeHtml(x.category||'—')+'</td>'+
+        '<td style="white-space:normal;min-width:180px"><b>'+escapeHtml(x.vendor||'—')+'</b>'+(x.desc?'<div class="muted" style="font-size:.78rem">'+escapeHtml(x.desc)+'</div>':'')+(x.ref?'<div class="muted" style="font-size:.74rem">Ref: '+escapeHtml(x.ref)+'</div>':'')+'</td>'+
+        '<td>'+escapeHtml(x.site||'Company-wide')+'</td>'+
+        '<td>'+escapeHtml(x.mode||'—')+(x.paidBy?'<div class="muted" style="font-size:.74rem">'+escapeHtml(x.paidBy)+'</div>':'')+'</td>'+
+        '<td class="right"><b>'+fmtMoney(x.amount)+'</b>'+(Number(x.gst)>0?'<div class="muted" style="font-size:.74rem">incl. GST '+fmtMoney(x.gst)+'</div>':'')+'</td>'+
+        '<td style="white-space:nowrap">'+(x.docRef&&x.docRef.url?'<a class="btn small ghost" href="'+x.docRef.url+'" target="_blank" rel="noopener">Bill</a> ':'')+'<button class="btn small ghost" data-exp-edit="'+x.id+'" type="button">Edit</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('[data-exp-edit]').forEach(function(b){
+      b.addEventListener('click', function(){ openExpModal(b.dataset.expEdit); });
+    });
+  }
+
+  function fillExpCategoryOptions(selId, typeFilter, includeAll){
+    var sel=document.getElementById(selId); if(!sel) return;
+    var cur=sel.value;
+    var list=EXP_CATEGORIES.filter(function(c){ return !typeFilter || c.type===typeFilter || c.label==='Other Company Expense'; });
+    sel.innerHTML=(includeAll?'<option value="">All categories</option>':'')+list.map(function(c){
+      return '<option value="'+escapeHtml(c.label)+'">'+escapeHtml(c.label)+'</option>';
+    }).join('');
+    if(cur && Array.prototype.some.call(sel.options, function(o){ return o.value===cur; })) sel.value=cur;
+  }
+
+  function openExpModal(id){
+    var x=id?companyExpenses.find(function(r){ return r.id===id; }):null;
+    var el=function(i){ return document.getElementById(i); };
+    el('expModalTitle').textContent=x?'Edit company expense':'Add company expense';
+    el('expId').value=id||'';
+    el('expDate').value=x?(x.date||xToday()):xToday();
+    el('expType').value=x?(x.type||'growth'):'growth';
+    fillExpCategoryOptions('expCategory', el('expType').value, false);
+    if(x && x.category){
+      if(!Array.prototype.some.call(el('expCategory').options, function(o){ return o.value===x.category; })){
+        var opt=document.createElement('option'); opt.value=x.category; opt.textContent=x.category; el('expCategory').appendChild(opt);
+      }
+      el('expCategory').value=x.category;
+    }
+    el('expAmount').value=x?(x.amount||''):'';
+    el('expGst').value=x?(x.gst||''):'';
+    el('expVendor').value=x?(x.vendor||''):'';
+    el('expDesc').value=x?(x.desc||''):'';
+    el('expSite').innerHTML='<option value="">Company-wide</option>'+allSites().map(function(s){ return '<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>'; }).join('');
+    el('expSite').value=x?(x.site||''):'';
+    el('expMode').value=x?(x.mode||'UPI'):'UPI';
+    el('expRef').value=x?(x.ref||''):'';
+    el('expPaidBy').value=x?(x.paidBy||''):((me&&me.name)||'');
+    el('expFile').value='';
+    el('expCurDoc').innerHTML=(x&&x.docRef&&x.docRef.url)?('<a href="'+x.docRef.url+'" target="_blank" rel="noopener">View attached bill / receipt</a>'):'No bill attached.';
+    el('expErr').textContent='';
+    el('btnDeleteExp').style.display=x?'':'none';
+    el('expModalBg').classList.add('show');
+  }
+
+  async function saveExpense(){
+    var el=function(i){ return document.getElementById(i); }, err=el('expErr'); err.textContent='';
+    var id=el('expId').value, dt=el('expDate').value, amt=Number(el('expAmount').value)||0, vendor=el('expVendor').value.trim();
+    if(!dt){ err.textContent='Choose the expense date.'; return; }
+    if(!(amt>0)){ err.textContent='Enter a valid amount greater than 0.'; return; }
+    if(!vendor){ err.textContent='Enter the vendor or who was paid.'; return; }
+    var existing=id?companyExpenses.find(function(r){ return r.id===id; }):null;
+    var btn=el('btnSaveExp'); btn.disabled=true; btn.textContent='Saving...';
+    try{
+      var data={
+        date:dt, type:el('expType').value, category:el('expCategory').value,
+        amount:Math.round(amt*100)/100, gst:Math.round((Number(el('expGst').value)||0)*100)/100,
+        vendor:vendor, desc:el('expDesc').value.trim(), site:el('expSite').value,
+        mode:el('expMode').value, ref:el('expRef').value.trim(), paidBy:el('expPaidBy').value.trim(),
+        updatedAt:Date.now()
+      };
+      var f=el('expFile').files[0];
+      if(f){ btn.textContent='Uploading bill...'; var r=await uploadDoc(f); if(r) data.docRef=r; }
+      else if(existing && existing.docRef){ data.docRef=existing.docRef; }
+      btn.textContent='Saving...';
+      if(db){
+        if(id) await db.doc('companyExpenses/'+id).update(data);
+        else await db.collection('companyExpenses').add(data);
+      } else {
+        if(id){ var idx=companyExpenses.findIndex(function(r){ return r.id===id; }); if(idx>-1) companyExpenses[idx]=Object.assign({id:id},data); }
+        else companyExpenses.unshift(Object.assign({id:'exp_'+Date.now()},data));
+        try{ localStorage.setItem('pfssCompanyExpenses', JSON.stringify(companyExpenses)); }catch(e2){}
+        renderExpensesTable();
+      }
+      toast('Expense saved.');
+      el('expModalBg').classList.remove('show');
+    }catch(e){ err.textContent='Could not save: '+((e&&(e.code||e.message))||'error'); }
+    btn.disabled=false; btn.textContent='Save expense';
+  }
+
+  async function deleteExpense(){
+    var id=document.getElementById('expId').value; if(!id) return;
+    if(!confirm('Delete this expense record?')) return;
+    try{
+      if(db) await db.doc('companyExpenses/'+id).delete();
+      else { companyExpenses=companyExpenses.filter(function(r){ return r.id!==id; }); try{ localStorage.setItem('pfssCompanyExpenses', JSON.stringify(companyExpenses)); }catch(e2){} renderExpensesTable(); }
+      toast('Expense deleted.');
+      document.getElementById('expModalBg').classList.remove('show');
+    }catch(e){ toast('Could not delete.'); }
+  }
+
+  async function downloadExpensesCsv(){
+    var rows=expFilteredRows();
+    if(!rows.length){ toast('No expenses to export for this filter.'); return; }
+    var out=[['Date','Type','Category','Vendor','Description','Site','Payment Mode','Bill / Ref','Paid By','Amount (Rs.)','GST incl. (Rs.)']];
+    rows.forEach(function(x){
+      out.push([x.date||'', (EXP_TYPE_META[x.type]||{}).label||x.type||'', x.category||'', x.vendor||'', x.desc||'', x.site||'Company-wide', x.mode||'', x.ref||'', x.paidBy||'', Number(x.amount)||0, Number(x.gst)||0]);
+    });
+    var csv=caCsv(out), mF=document.getElementById('expMonthFilter').value||'all';
+    await pdfSave(new Blob([csv],{type:'text/csv'}), 'company-expenses-'+mF+'.csv');
+  }
+
+  function setupExpensesUI(){
+    var b=document.getElementById('btnAddExp'); if(!b) return;
+    fillExpCategoryOptions('expCatFilter', '', true);
+    document.getElementById('expMonthFilter').value=thisMonth();
+    b.addEventListener('click', function(){ openExpModal(null); });
+    document.getElementById('btnExpCsv').addEventListener('click', downloadExpensesCsv);
+    document.getElementById('expModalClose').addEventListener('click', function(){ document.getElementById('expModalBg').classList.remove('show'); });
+    document.getElementById('btnSaveExp').addEventListener('click', saveExpense);
+    document.getElementById('btnDeleteExp').addEventListener('click', deleteExpense);
+    document.getElementById('expType').addEventListener('change', function(){ fillExpCategoryOptions('expCategory', this.value, false); });
+    ['expSearch','expMonthFilter','expTypeFilter','expCatFilter','expModeFilter'].forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      el.addEventListener('input', renderExpensesTable);
+      el.addEventListener('change', renderExpensesTable);
+    });
   }
 
   init();
