@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fraunces:opsz,wght@9..144,500..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-<script>document.documentElement.setAttribute("data-look","aurora");try{var l=localStorage.getItem("pfssLook");if(l&&["register","aurora","horizon","executive"].indexOf(l)>-1)document.documentElement.setAttribute("data-look",l);}catch(e){}</script>
+<script>document.documentElement.setAttribute("data-look","command");try{var l=localStorage.getItem("pfssLook");if(l&&["command","tactical","ledger","register","aurora","horizon","executive"].indexOf(l)>-1)document.documentElement.setAttribute("data-look",l);}catch(e){}</script>
 <style>
 :root{
   /* ledger paper, sheets and ink */
@@ -377,6 +377,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 :root[data-look]:not([data-look="register"]) #tabs-summary{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V11M10 20V4M16 20v-8M21 20H3'/%3E%3C/svg%3E");--ic:#7C5CE6}
 :root[data-look]:not([data-look="register"]) #tabs-compliance{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E");--ic:#2B9A66}
 :root[data-look]:not([data-look="register"]) #tabs-settings{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E");--ic:#64748B}
+:root[data-look]:not([data-look="register"]) #tabs-email{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E");--ic:#2563EB}
 
 @media (max-width:900px){
   .looksel select{max-width:122px;padding-right:22px;font-size:12px;min-height:32px}
@@ -393,38 +394,149 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   :root[data-look]:not([data-look="register"]) .stat b{font-size:1.3rem}
   :root[data-look]:not([data-look="register"]) .card{padding:16px 16px;border-radius:calc(var(--r-card) - 4px)}
 }
+
+/* ===================================================================
+   NEW REDESIGN THEMES: Precision Command, Tactical Ops Dark, Warm Ledger
+   =================================================================== */
+
+/* ---- Option 1: Precision Command (Enterprise Light + Navy Rail) ---- */
+:root[data-look="command"]{
+  color-scheme:light;
+  --bg:#F5F7FB;--surface:#FFFFFF;--panel:#F1F5F9;--ink:#0F172A;--muted:#526075;--line:#DCE3EE;--line2:#E9EEF5;
+  --brand:#2563EB;--brand-ink:#FFFFFF;--brand-soft:#DBEAFE;--signal:#2563EB;--signal-ink:#FFFFFF;
+  --warn:#9A5B04;--warn-soft:#FEF3C7;--bad:#C81E1E;--bad-soft:#FEE2E2;--ok:#047857;--ok-soft:#D1FAE5;--info:#0369A1;--info-soft:#E0F2FE;--danger-ink:#FFFFFF;
+  --side:#0F172A;--side-ink:#E2E8F0;--side-mute:#94A3B8;--side-line:rgba(255,255,255,.1);--toast:#0F172A;--toast-ink:#FFFFFF;
+  --display:'Plus Jakarta Sans','IBM Plex Sans',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --bg-fill:#F5F7FB;--page-bg:#F5F7FB;
+  --side-bg:linear-gradient(180deg,#0F172A 0%,#111C35 100%);--side-border:1px solid #1E293B;
+  --mark-bg:linear-gradient(135deg,#2563EB,#1D4ED8);--mark-ink:#FFFFFF;--mark-shadow:0 4px 14px rgba(37,99,235,.4);
+  --nav-hover:rgba(255,255,255,.07);--nav-on-bg:#2563EB;--nav-on-ink:#FFFFFF;--nav-on-shadow:0 4px 12px rgba(37,99,235,.35);
+  --rdot-bg:#0F172A;--rdot-line:rgba(255,255,255,.25);--rdot-done-bg:#2563EB;--rdot-done-ink:#FFFFFF;--rail-done-line:#3B82F6;
+  --top-bg:rgba(255,255,255,.92);--top-blur:blur(12px);--top-border-bottom:1px solid #DCE3EE;--top-ink:#0F172A;
+  --card-bg:#FFFFFF;--card-border:1px solid #DCE3EE;--card-blur:none;
+  --shadow-card:0 1px 2px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.04);--shadow-soft:0 1px 3px rgba(15,23,42,.05);
+  --r-card:14px;--r-ctl:9px;--grad-primary:linear-gradient(180deg,#2563EB 0%,#1D4ED8 100%);--btn-shadow:0 2px 8px rgba(37,99,235,.25);--focus-ring:rgba(37,99,235,.2);
+  --th-bg:#F8FAFC;--th-border:1px solid #DCE3EE;--row-hover:#F8FAFC;--th-ink:#334155;
+  --chip1:linear-gradient(135deg,#2563EB,#3B82F6);--chip2:linear-gradient(135deg,#059669,#10B981);--chip3:linear-gradient(135deg,#D97706,#F59E0B);--chip4:linear-gradient(135deg,#4F46E5,#6366F1);
+}
+
+/* ---- Option 2: Tactical Ops Dark (Control Room Slate) ---- */
+:root[data-look="tactical"]{
+  color-scheme:dark;
+  --bg:#090D16;--surface:#111827;--panel:#182133;--ink:#F1F5F9;--muted:#94A3B8;--line:#263248;--line2:#1D273B;
+  --brand:#10B981;--brand-ink:#042016;--brand-soft:rgba(16,185,129,.16);--signal:#34D399;--signal-ink:#042016;
+  --warn:#FBBF24;--warn-soft:rgba(251,191,36,.15);--bad:#F87171;--bad-soft:rgba(248,113,113,.16);--ok:#34D399;--ok-soft:rgba(52,211,153,.15);--info:#38BDF8;--info-soft:rgba(56,189,248,.16);--danger-ink:#2B0A08;
+  --side:#0B111E;--side-ink:#E2E8F0;--side-mute:#7C8DA6;--side-line:#1E293B;--toast:#F1F5F9;--toast-ink:#090D16;
+  --display:'Sora','IBM Plex Sans',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --bg-fill:#090D16;
+  --page-bg:radial-gradient(900px 460px at 85% -10%,rgba(16,185,129,.1),transparent 60%),radial-gradient(700px 420px at 0% 45%,rgba(99,102,241,.09),transparent 60%),#090D16;
+  --side-bg:#0B111E;--side-border:1px solid #1E293B;
+  --mark-bg:linear-gradient(135deg,#10B981,#0EA5E9);--mark-ink:#042016;--mark-shadow:0 0 18px rgba(16,185,129,.3);
+  --nav-hover:rgba(255,255,255,.05);--nav-on-bg:rgba(16,185,129,.14);--nav-on-ink:#34D399;--nav-on-shadow:inset 3px 0 0 #10B981;
+  --rdot-bg:#0B111E;--rdot-line:#2B3952;--rdot-done-bg:#10B981;--rdot-done-ink:#042016;--rail-done-line:#10B981;
+  --top-bg:rgba(9,13,22,.82);--top-blur:blur(14px);--top-border-bottom:1px solid #1E293B;--top-ink:#F8FAFC;
+  --card-bg:#111827;--card-border:1px solid #233046;--card-blur:none;
+  --shadow-card:0 10px 30px rgba(0,0,0,.35);--shadow-soft:0 4px 16px rgba(0,0,0,.28);
+  --r-card:12px;--r-ctl:8px;--grad-primary:linear-gradient(135deg,#10B981 0%,#059669 100%);--btn-shadow:0 4px 16px rgba(16,185,129,.25);--focus-ring:rgba(16,185,129,.28);
+  --th-bg:#162033;--th-border:1px solid #2A3A54;--row-hover:#172235;--th-ink:#CBD5E1;
+  --chip1:linear-gradient(135deg,#10B981,#0D9488);--chip2:linear-gradient(135deg,#6366F1,#4F46E5);--chip3:linear-gradient(135deg,#F59E0B,#D97706);--chip4:linear-gradient(135deg,#EF4444,#DC2626);
+}
+
+/* ---- Option 3: Warm Ledger Studio (Minimalist Stone + Forest/Gold) ---- */
+:root[data-look="ledger"]{
+  color-scheme:light;
+  --bg:#F6F4EF;--surface:#FFFFFF;--panel:#F2EFE8;--ink:#1C1917;--muted:#676158;--line:#E5E0D5;--line2:#EFECE4;
+  --brand:#1F4E3D;--brand-ink:#FFFFFF;--brand-soft:#E2EFEA;--signal:#C49A45;--signal-ink:#1C1917;
+  --warn:#8A5600;--warn-soft:#FEF3DC;--bad:#A62626;--bad-soft:#FDE8E8;--ok:#1F6644;--ok-soft:#E2F3EA;--info:#1E5B75;--info-soft:#E3F0F6;--danger-ink:#FFFFFF;
+  --side:#FAF8F4;--side-ink:#1C1917;--side-mute:#78716C;--side-line:#E7E2D8;--toast:#1C1917;--toast-ink:#FAF8F4;
+  --display:'Fraunces','IBM Plex Sans',Georgia,serif;--body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --bg-fill:#F6F4EF;--page-bg:#F6F4EF;
+  --side-bg:#FAF8F4;--side-border:1px solid #E7E2D8;
+  --mark-bg:linear-gradient(135deg,#1F4E3D,#16382C);--mark-ink:#F2D58B;--mark-shadow:0 4px 12px rgba(31,78,61,.2);
+  --nav-hover:#F0ECE3;--nav-on-bg:#E8EFEA;--nav-on-ink:#1F4E3D;--nav-on-shadow:inset 3px 0 0 #C49A45;
+  --rdot-bg:#FAF8F4;--rdot-line:#D6D0C4;--rdot-done-bg:#1F4E3D;--rdot-done-ink:#FFFFFF;--rail-done-line:#1F4E3D;
+  --top-bg:rgba(246,244,239,.9);--top-blur:blur(10px);--top-border-bottom:1px solid #E5E0D5;--top-ink:#1C1917;
+  --card-bg:#FFFFFF;--card-border:1px solid #E5E0D5;--card-blur:none;
+  --shadow-card:0 1px 2px rgba(28,25,23,.04),0 6px 20px rgba(28,25,23,.04);--shadow-soft:0 1px 3px rgba(28,25,23,.04);
+  --r-card:14px;--r-ctl:8px;--grad-primary:linear-gradient(180deg,#245B47 0%,#1B4435 100%);--btn-shadow:0 2px 8px rgba(31,78,61,.2);--focus-ring:rgba(31,78,61,.18);
+  --th-bg:#F9F7F2;--th-border:1px solid #E5E0D5;--row-hover:#FAF8F4;--th-ink:#44403C;
+  --chip1:linear-gradient(135deg,#1F4E3D,#2D6A54);--chip2:linear-gradient(135deg,#C49A45,#A87E2E);--chip3:linear-gradient(135deg,#3B6B8C,#2A4F69);--chip4:linear-gradient(135deg,#9E4747,#7D3434);
+}
+:root[data-look="ledger"] h1,:root[data-look="ledger"] h2,:root[data-look="ledger"] h3{font-weight:600;letter-spacing:-.01em}
+:root[data-look="tactical"] a{color:#34D399}
+
+/* Grouped sidebar headers */
+.side .grp{
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-size:11px;
+  font-weight:700;
+  padding:16px 12px 5px;
+  opacity:.85;
+}
+.side .grp:first-of-type{padding-top:10px}
+
+/* Mobile drawer backdrop */
+.side-backdrop{display:none;position:fixed;inset:0;background:rgba(9,13,22,.55);z-index:25;backdrop-filter:blur(2px)}
+@media (max-width:900px){
+  body.menu .side{box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  body.menu .side-backdrop{display:block}
+}
+
+/* PWA online/offline pill */
+.net-pill{
+  font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;
+  background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);
+}
+.net-pill[hidden]{display:none}
+
+/* Clean browser printing */
+@media print{
+  .side,.side-backdrop,.top,.btn,.banner,.toast,.modal-bg,.burger,#dashSwitch{display:none!important}
+  .appshell{display:block!important}
+  main.wrap{padding:0!important;max-width:none!important;margin:0!important}
+  .card{box-shadow:none!important;border:1px solid #ccc!important;break-inside:avoid}
+  body{background:#fff!important;color:#000!important}
+}
+
 </style>
 </head>
 <body>
 <div class="appshell">
-  <nav class="side" id="sideNav">
+  <nav class="side" id="sideNav" aria-label="Main navigation">
     <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 23 Nov 2026, build 42</small></div></div>
-    <div class="grp">Menu</div>
+    <div class="grp">Operations</div>
     <button class="navbtn on" id="tabs-dashboard" data-tab="dashboard">Dashboard</button>
-    <button class="navbtn" id="tabs-cycle" data-tab="cycle">Pay cycle</button>
-    <button class="navbtn" id="tabs-employees" data-tab="employees">Employees</button>
+    <button class="navbtn" id="tabs-roster" data-tab="roster">Duty Roster</button>
     <button class="navbtn" id="tabs-attendance" data-tab="attendance">Attendance</button>
+    <button class="navbtn" id="tabs-employees" data-tab="employees">Employees</button>
+    <button class="navbtn" id="tabs-email" data-tab="email">Email</button>
+    <div class="grp">Payroll &amp; Compliance</div>
+    <button class="navbtn" id="tabs-cycle" data-tab="cycle">Pay cycle</button>
     <button class="navbtn" id="tabs-payroll" data-tab="payroll">Payroll</button>
     <button class="navbtn" id="tabs-advances" data-tab="advances">Advances</button>
-    <button class="navbtn" id="tabs-ratecard" data-tab="ratecard">Rate Card</button>
-    <button class="navbtn" id="tabs-roster" data-tab="roster">Duty Roster</button>
-    <button class="navbtn" id="tabs-contracts" data-tab="contracts">Contracts</button>
-    <button class="navbtn" id="tabs-invoicing" data-tab="invoicing">Invoicing</button>
     <button class="navbtn" id="tabs-compliance" data-tab="compliance">Compliance</button>
+    <div class="grp">Billing</div>
+    <button class="navbtn" id="tabs-invoicing" data-tab="invoicing">Invoicing</button>
+    <button class="navbtn" id="tabs-contracts" data-tab="contracts">Contracts</button>
+    <button class="navbtn" id="tabs-ratecard" data-tab="ratecard">Rate Card</button>
+    <div class="grp">Admin</div>
     <button class="navbtn" id="tabs-summary" data-tab="summary" style="display:none">Monthly summary</button>
     <button class="navbtn" id="tabs-history" data-tab="history" style="display:none">History</button>
     <button class="navbtn" id="tabs-settings" data-tab="settings">Settings</button>
     <div class="grp" id="railTitle">Pay cycle</div>
     <ul class="rail" id="workflowRail"></ul>
   </nav>
+  <div class="side-backdrop" id="sideBackdrop" aria-hidden="true"></div>
 
   <div class="main-col">
     <div class="top">
       <button class="burger" onclick="document.body.classList.toggle('menu')">&#9776;</button>
       <h1 id="pageTitle">Dashboard</h1>
       <div class="gsearch"><input id="gsearch" type="search" placeholder="Search people, invoices, clients, sites   ( / )" autocomplete="off" aria-label="Search everything" role="combobox" aria-expanded="false" aria-controls="gsearchList"><div id="gsearchList" class="gsearch-list" role="listbox" style="display:none"></div></div>
-      <div class="looksel"><select id="lookSel" aria-label="Choose a look" title="Choose a look"><option value="register">Register</option><option value="aurora">Aurora</option><option value="horizon">Horizon</option><option value="executive">Executive</option></select></div>
-      <script>(function(){var s=document.getElementById("lookSel"),k="pfssLook",ok=["register","aurora","horizon","executive"];function set(v){if(ok.indexOf(v)<0)v="register";document.documentElement.setAttribute("data-look",v);s.value=v;}set(document.documentElement.getAttribute("data-look")||"aurora");s.addEventListener("change",function(){set(s.value);try{localStorage.setItem(k,s.value);}catch(e){}});})();</script>
+      <span id="netPill" class="net-pill" role="status" aria-live="polite" hidden>Offline</span>
+      <div class="looksel"><select id="lookSel" aria-label="Choose a look" title="Choose a look"><optgroup label="Redesigned"><option value="command">Precision Command</option><option value="tactical">Tactical Ops Dark</option><option value="ledger">Warm Ledger Studio</option></optgroup><optgroup label="Classic"><option value="aurora">Aurora</option><option value="horizon">Horizon</option><option value="executive">Executive</option><option value="register">Register</option></optgroup></select></div>
+      <script>(function(){var s=document.getElementById("lookSel"),k="pfssLook",ok=["command","tactical","ledger","register","aurora","horizon","executive"];function set(v){if(ok.indexOf(v)<0)v="command";document.documentElement.setAttribute("data-look",v);s.value=v;}set(document.documentElement.getAttribute("data-look")||"command");s.addEventListener("change",function(){set(s.value);try{localStorage.setItem(k,s.value);}catch(e){}});})();</script>
     </div>
     <main class="wrap">
 
@@ -1044,6 +1156,78 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       <div class="muted" id="siteMsg" style="margin-top:.6rem"></div>
       <div class="muted" style="margin-top:1rem">Guards required per shift (used by the Duty Roster's coverage check):</div>
       <div id="siteRequirements" style="margin-top:.4rem"></div>
+    </div>
+  </section>
+
+    
+  <!-- EMAIL -->
+  <section id="tab-email" style="display:none">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <h2 style="margin:0">Compose email</h2>
+          <p class="muted" style="margin:.2rem 0 0">Send regular emails directly from your connected Public Force mailbox.</p>
+        </div>
+        <div class="row" style="gap:.5rem;flex:none">
+          <div class="field" style="min-width:170px">
+            <label for="emTpl">Template</label>
+            <select id="emTpl">
+              <option value="blank">Blank email</option>
+              <option value="followup">Client follow-up</option>
+              <option value="deployment">Site deployment update</option>
+              <option value="docs">Document submission</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:180px">
+            <label for="emClientPick">Quick-fill client</label>
+            <select id="emClientPick"><option value="">Select a client...</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner" id="emHelp" style="display:none"></div>
+
+      <div class="row" style="margin-top:1rem">
+        <div class="field"><label for="emFrom">Send from</label><select id="emFrom"><option value="">Loading...</option></select></div>
+        <div class="field grow"><label for="emTo">To *</label><input id="emTo" type="email" placeholder="name@company.com" autocomplete="off"></div>
+        <div class="field grow"><label for="emCc">Cc (optional)</label><input id="emCc" placeholder="Separate multiple with commas"></div>
+      </div>
+
+      <div class="field" style="margin-top:.8rem">
+        <label for="emSubject">Subject *</label>
+        <input id="emSubject" placeholder="Subject line">
+      </div>
+
+      <div class="field" style="margin-top:.8rem">
+        <label for="emMsg">Message *</label>
+        <textarea id="emMsg" rows="10" placeholder="Write your message here..."></textarea>
+      </div>
+
+      <div class="field" style="margin-top:.8rem">
+        <label for="emFiles">Attachments (optional)</label>
+        <input type="file" id="emFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.csv,.txt">
+        <div id="emFileList" style="margin-top:.4rem"></div>
+        <div id="emFileMsg" style="color:var(--bad);min-height:1.1em;font-size:.84rem" role="alert"></div>
+      </div>
+
+      <label class="chk" style="display:flex;gap:.5rem;align-items:center;margin-top:.4rem">
+        <input type="checkbox" id="emCopy" checked style="width:auto;min-height:0"> Keep a copy in the sending mailbox (BCC)
+      </label>
+
+      <div id="emErr" style="color:var(--bad);min-height:1.3em;margin-top:.5rem" role="alert"></div>
+
+      <div class="row" style="margin-top:.6rem;justify-content:flex-end">
+        <button class="btn ghost" id="btnEmClear" type="button">Clear</button>
+        <button class="btn" id="btnEmSend" type="button" disabled>Send email</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Recent emails sent</h2>
+        <span class="muted" id="emLogCount"></span>
+      </div>
+      <div class="scrollx" id="emLogOut" style="margin-top:.6rem"></div>
     </div>
   </section>
 
@@ -1963,7 +2147,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 
   /* ---------- history: a change log (who changed what) and a recycle bin (deleted records are kept for 30 days) ---------- */
   var dbRaw=null;
-  var LOG_COLS={statPayments:1,employees:1,invoices:1,invoicePayments:1,clients:1,contracts:1,rateCards:1,advances:1,payrollRuns:1,bonusPayments:1,attendance:1,settings:1,monthLocks:1,statPayments:1};
+  var LOG_COLS={statPayments:1,employees:1,invoices:1,invoicePayments:1,clients:1,contracts:1,rateCards:1,advances:1,payrollRuns:1,bonusPayments:1,attendance:1,settings:1,monthLocks:1};
   var BIN_COLS={employees:'Employee',invoices:'Invoice',invoicePayments:'Payment',clients:'Client',contracts:'Contract',rateCards:'Rate card',advances:'Advance'};
   var LOG_NOISE={emailedAt:1,emailedTo:1,emailKind:1,emailedFiles:1,fingerprints:1,numberHistory:1,updatedAt:1};
   var BIN_DAYS=30, LOG_DAYS=400;
@@ -1981,8 +2165,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     if(col==='bonusPayments') return 'Bonus payments '+(d.name||id);
     if(col==='attendance'){ var eid=String(id).split('_')[0], e=(state.employees||[]).find(function(x){ return x.id===eid; }); return 'Attendance '+(e?e.name:eid)+' '+(String(id).split('_')[1]||'').replace(/^(\d{4})(\d{2})$/,'$1-$2'); }
     if(col==='monthLocks') return 'Month '+(d.ym||id)+(d.locked?' locked':' unlocked'+(d.reason?': '+d.reason:''));
-    if(col==='statPayments') return ({pf:'PF',esic:'ESIC',pt:'Professional tax'}[d.kind]||'Statutory')+' payment for '+(d.ym||'')+' of '+fmtMoney(Number(d.amount)||0)+(d.challan?' (challan '+d.challan+')':'');
-    if(col==='statPayments') return String(d.kind||'').toUpperCase()+' payment '+(d.ym||id)+(d.amount?' '+fmtMoney(Number(d.amount)):'')+((d.files||[]).length?' ('+d.files.length+' document'+(d.files.length>1?'s':'')+')':'');
+    if(col==='statPayments'){ var fCount=(d.files||[]).length; return ({pf:'PF',esic:'ESIC',pt:'Professional tax'}[d.kind]||'Statutory')+' payment for '+(d.ym||id)+' of '+fmtMoney(Number(d.amount)||0)+(d.challan?' (challan '+d.challan+')':'')+(fCount?' · '+fCount+' document'+(fCount>1?'s':''):''); }
     if(col==='settings') return 'Settings';
     return col+'/'+id;
   }
@@ -2252,7 +2435,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
 
   // ---------- TABS ----------
-  var TAB_TITLES = {history:'History', summary:'Monthly summary', dashboard:'Dashboard', employees:'Employees', attendance:'Attendance', roster:'Duty Roster', payroll:'Payroll', advances:'Advances', ratecard:'Rate Card', invoicing:'Invoicing', contracts:'Contracts', compliance:'Compliance', settings:'Settings', cycle:'Pay cycle'};
+  var TAB_TITLES = {email:'Email', history:'History', summary:'Monthly summary', dashboard:'Dashboard', employees:'Employees', attendance:'Attendance', roster:'Duty Roster', payroll:'Payroll', advances:'Advances', ratecard:'Rate Card', invoicing:'Invoicing', contracts:'Contracts', compliance:'Compliance', settings:'Settings', cycle:'Pay cycle'};
   function setupTabs(){
     var btns=document.querySelectorAll('.side .navbtn');
     btns.forEach(function(b){
@@ -2260,7 +2443,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         btns.forEach(function(x){x.classList.remove('on');});
         b.classList.add('on');
         document.getElementById('pageTitle').textContent = TAB_TITLES[b.dataset.tab]||'';
-        ['dashboard','cycle','employees','attendance','roster','payroll','advances','ratecard','invoicing','contracts','compliance','summary','history','settings'].forEach(function(t){
+        ['dashboard','cycle','employees','attendance','roster','payroll','advances','ratecard','invoicing','contracts','compliance','summary','history','settings','email'].forEach(function(t){
           document.getElementById('tab-'+t).style.display = (t===b.dataset.tab)?'':'none';
         });
         document.body.classList.remove('menu');
@@ -2269,6 +2452,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         if(b.dataset.tab==='dashboard'){ applyDashView(true); }
         if(b.dataset.tab==='summary'){ renderSummary(); }
         if(b.dataset.tab==='history'){ openHistory(); }
+        if(b.dataset.tab==='email'){ openEmailTab(); }
         refreshSiteLinks();
       });
     });
@@ -11528,7 +11712,156 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     });
   }
 
+
+  /* ---------- standalone Email tab (uses the same mailApi connection as Rate Card & Invoicing) ---------- */
+  var emFiles=[], emSendersLoaded=false, emLogCache=[];
+  function emRenderFiles(){
+    var box=document.getElementById('emFileList'); if(!box) return;
+    if(!emFiles.length){ box.innerHTML=''; return; }
+    var tot=emFiles.reduce(function(t,x){ return t+x.size; },0);
+    box.innerHTML=emFiles.map(function(x,i){
+      return '<div style="display:flex;align-items:center;gap:.6rem;padding:.2rem 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(x.name)+'</span><span class="muted">'+mailSizeText(x.size)+'</span><button class="btn small ghost" type="button" data-emfdel="'+i+'">Remove</button></div>';
+    }).join('')+'<div class="muted" style="font-size:.8rem;margin-top:.2rem">'+emFiles.length+' file'+(emFiles.length>1?'s':'')+', '+mailSizeText(tot)+' in all</div>';
+  }
+  function emFillClients(){
+    var sel=document.getElementById('emClientPick'); if(!sel) return;
+    var cur=sel.value, list=(typeof clients!=='undefined'?clients:[]).slice().sort(function(a,b){ return String(a.name||'').localeCompare(String(b.name||'')); });
+    sel.innerHTML='<option value="">Select a client...</option>'+list.map(function(c){
+      return '<option value="'+escapeHtml(c.id)+'">'+escapeHtml(c.name||'')+(c.email?' ('+escapeHtml(c.email)+')':' (no email)')+'</option>';
+    }).join('');
+    sel.value=cur;
+  }
+  function emApplyTemplate(key){
+    var el=function(i){ return document.getElementById(i); }, from=el('emFrom').value||'';
+    var sig='Warm regards,\n'+mailSenderLabel(from)+'\nPublic Force Security Services\nPhone '+(typeof COMPANY!=='undefined'?COMPANY.phone:'');
+    if(key==='blank'){ el('emSubject').value=''; el('emMsg').value='Dear Sir/Madam,\n\n\n\n'+sig; }
+    else if(key==='followup'){ el('emSubject').value='Follow-up | Public Force Security Services'; el('emMsg').value='Dear Team,\n\nI am writing to follow up on our recent conversation regarding security and facility staffing services.\n\nPlease let us know a convenient time to connect or if you need any additional details from our side.\n\n'+sig; }
+    else if(key==='deployment'){ el('emSubject').value='Site Deployment Update | Public Force Security Services'; el('emMsg').value='Dear Team,\n\nPlease find below the latest deployment and shift update for your site:\n\n- Site:\n- Date:\n- Deployed strength:\n- Remarks:\n\nPlease reach out if any adjustments are required.\n\n'+sig; }
+    else if(key==='docs'){ el('emSubject').value='Documents Attached | Public Force Security Services'; el('emMsg').value='Dear Team,\n\nPlease find the requested documents attached for your review and records.\n\nKindly confirm receipt and let us know if anything further is needed.\n\n'+sig; }
+  }
+  function emRenderLog(){
+    var out=document.getElementById('emLogOut'), cnt=document.getElementById('emLogCount'); if(!out) return;
+    if(cnt) cnt.textContent=emLogCache.length?(emLogCache.length+' sent'):'';
+    if(!emLogCache.length){ out.innerHTML='<p class="muted" style="margin:0">No emails sent from this section yet.</p>'; return; }
+    out.innerHTML='<table><thead><tr><th>When</th><th>From</th><th>To</th><th>Subject</th><th>Files</th></tr></thead><tbody>'+emLogCache.slice(0,50).map(function(x){
+      return '<tr><td style="white-space:nowrap">'+escapeHtml(hsWhen(x.at))+'</td><td>'+escapeHtml(x.from||'-')+'</td><td>'+escapeHtml(x.to||'-')+(x.cc?'<div class="muted" style="font-size:.76rem">Cc: '+escapeHtml(x.cc)+'</div>':'')+'</td><td><b>'+escapeHtml(x.subject||'-')+'</b></td><td class="muted">'+((x.files&&x.files.length)?x.files.length+' file'+(x.files.length>1?'s':''):'-')+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  }
+  async function emLoadLog(){
+    try{
+      if(dbRaw){ emLogCache=(await histFetch('generalEmails')).sort(function(a,b){ return (b.at||0)-(a.at||0); }); }
+      else { emLogCache=JSON.parse(localStorage.getItem('pfssGenEmails')||'[]'); }
+    }catch(e){ emLogCache=[]; }
+    emRenderLog();
+  }
+  async function openEmailTab(){
+    var el=function(i){ return document.getElementById(i); };
+    emFillClients(); emLoadLog();
+    if(emSendersLoaded) return;
+    el('emHelp').style.display='none';
+    try{
+      var out=await mailApi('GET'), senders=out.senders||[];
+      el('emFrom').innerHTML=senders.map(function(s){ return '<option value="'+escapeHtml(s.email)+'">'+escapeHtml(s.email)+' ('+escapeHtml(s.label)+')</option>'; }).join('');
+      el('btnEmSend').disabled=false; emSendersLoaded=true;
+      if(!el('emMsg').value) emApplyTemplate('blank');
+    }catch(e){
+      el('emFrom').innerHTML='<option value="">Not connected</option>';
+      var h=el('emHelp'); h.style.display='';
+      h.textContent = e&&e.status===403 ? 'Only administrators, Accounts and managers can send email.' :
+        (e&&(e.status===404||e.status===0||/Failed to fetch|NetworkError|Load failed/i.test(String(e.message)))) ? 'Email is not connected in this preview. It works automatically on your live site once your Supabase Edge Function (send-ratecard) or EMAIL_API_URL in config.js is configured.' :
+        'Email is not available right now: '+((e&&e.message)||'unknown problem')+'.';
+    }
+  }
+  async function sendGeneralEmail(){
+    var el=function(i){ return document.getElementById(i); }, err=el('emErr'); err.textContent='';
+    var to=el('emTo').value.trim(), subj=el('emSubject').value.trim(), msg=el('emMsg').value.trim();
+    if(!to){ err.textContent='Enter a recipient email address.'; return; }
+    if(!subj){ err.textContent='Enter a subject line.'; return; }
+    if(!msg){ err.textContent='Write a message before sending.'; return; }
+    var btn=el('btnEmSend'), old=btn.textContent; btn.disabled=true; btn.textContent='Preparing...';
+    try{
+      var payload={from:el('emFrom').value, to:to, cc:el('emCc').value.trim(), subject:subj, message:msg, keepCopy:el('emCopy').checked};
+      if(emFiles.length){
+        var saved=mailExtra; mailExtra=emFiles; var prep;
+        try{ prep=await mailPrepareExtras(btn); } finally{ mailExtra=saved; }
+        if(prep.extraUrls) payload.extraUrls=prep.extraUrls;
+        if(prep.extra) payload.extra=prep.extra;
+      }
+      btn.textContent='Sending...';
+      await mailApi('POST', payload);
+      var entry={at:Date.now(), by:histWho(), from:payload.from, to:to, cc:payload.cc, subject:subj, files:emFiles.map(function(f){ return f.name; })};
+      if(dbRaw){ try{ await dbRaw.collection('generalEmails').add(entry); }catch(e2){} }
+      emLogCache.unshift(entry);
+      try{ localStorage.setItem('pfssGenEmails', JSON.stringify(emLogCache.slice(0,50))); }catch(e3){}
+      emRenderLog();
+      emFiles=[]; emRenderFiles(); el('emFiles').value=''; el('emSubject').value=''; el('emMsg').value='';
+      toast('Email sent to '+to+'.');
+    }catch(e){ err.textContent=(e&&e.message)||'Could not send the email.'; }
+    btn.disabled=false; btn.textContent=old;
+  }
+  (function(){
+    var f=document.getElementById('emFiles'); if(!f) return;
+    f.addEventListener('change', async function(){
+      document.getElementById('emFileMsg').textContent='';
+      var saved=mailExtra; mailExtra=emFiles; var msgs=[];
+      try{ msgs=await mailAddFiles(f.files); } finally{ emFiles=mailExtra; mailExtra=saved; }
+      f.value=''; emRenderFiles(); document.getElementById('emFileMsg').textContent=msgs.join(' ');
+    });
+    document.getElementById('emFileList').addEventListener('click', function(ev){
+      var b=ev.target.closest&&ev.target.closest('[data-emfdel]'); if(!b) return;
+      emFiles.splice(Number(b.dataset.emfdel),1); emRenderFiles();
+    });
+    document.getElementById('emTpl').addEventListener('change', function(){ emApplyTemplate(this.value); });
+    document.getElementById('emClientPick').addEventListener('change', function(){
+      var c=(typeof clients!=='undefined'?clients:[]).find(function(x){ return x.id===this.value; }, this);
+      if(c && c.email) document.getElementById('emTo').value=c.email;
+    });
+    document.getElementById('btnEmClear').addEventListener('click', function(){
+      document.getElementById('emTo').value=''; document.getElementById('emCc').value='';
+      document.getElementById('emSubject').value=''; document.getElementById('emMsg').value='';
+      document.getElementById('emErr').textContent=''; emFiles=[]; emRenderFiles();
+    });
+    document.getElementById('btnEmSend').addEventListener('click', sendGeneralEmail);
+  })();
+
   init();
+})();
+</script>
+<script>
+(function(){
+  document.querySelectorAll('.modal').forEach(function(m){
+    m.setAttribute('role','dialog');
+    m.setAttribute('aria-modal','true');
+  });
+  document.querySelectorAll('.close-x').forEach(function(b){
+    if(!b.getAttribute('aria-label')) b.setAttribute('aria-label','Close dialog');
+  });
+  document.addEventListener('click', function(ev){
+    if(ev.target && ev.target.classList && ev.target.classList.contains('modal-bg') && ev.target.classList.contains('show')){
+      ev.target.classList.remove('show');
+    }
+  });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Escape') return;
+    var open = document.querySelectorAll('.modal-bg.show');
+    if(open.length){
+      open[open.length - 1].classList.remove('show');
+      return;
+    }
+    if(document.body.classList.contains('menu')){
+      document.body.classList.remove('menu');
+    }
+  });
+  var bd = document.getElementById('sideBackdrop');
+  if(bd) bd.addEventListener('click', function(){ document.body.classList.remove('menu'); });
+  var pill = document.getElementById('netPill');
+  function syncNet(){
+    if(!pill) return;
+    pill.hidden = navigator.onLine !== false;
+  }
+  window.addEventListener('online', syncNet);
+  window.addEventListener('offline', syncNet);
+  syncNet();
 })();
 </script>
 </body>
