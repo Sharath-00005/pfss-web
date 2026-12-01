@@ -685,7 +685,7 @@ A company holiday has a **red heading that reads HOL** above the day number, and
 
 
 ## Version line in the menu
-Under the name at the top of the left menu a small line reads, for example, "Version: 23 Nov 2026, build 41". After you upload a new `index.html`, press Ctrl + Shift + R and check this line, so you know the new file is the one being shown. If it still shows an older build, the new file has not been deployed yet (check the Deployments tab of the Cloudflare project) or the browser is showing a saved copy.
+Under the name at the top of the left menu a small line reads, for example, "Version: 1 Dec 2026, build 44". After you upload a new `index.html`, press Ctrl + Shift + R and check this line, so you know the new file is the one being shown. If it still shows an older build, the new file has not been deployed yet (check the Deployments tab of the Cloudflare project) or the browser is showing a saved copy.
 
 
 ## Pushing a payroll through when there are errors
@@ -975,7 +975,7 @@ Different clients get different services, so the SAC code (and the description o
 
 
 ## One version line
-The page used to show two version lines: an old one under the name ("Build 5 Nov 2026 · 44", which was never updated) and the real one at the bottom of the menu. The old one is removed. There is now a single line, **under "Public Force" at the top of the left menu**, such as "Version: 23 Nov 2026, build 41". It is the line to check after an upload (press Ctrl + Shift + R first): if it shows an older build, the new file is not live yet.
+The page used to show two version lines: an old one under the name ("Build 5 Nov 2026 · 44", which was never updated) and the real one at the bottom of the menu. The old one is removed. There is now a single line, **under "Public Force" at the top of the left menu**, such as "Version: 1 Dec 2026, build 44". It is the line to check after an upload (press Ctrl + Shift + R first): if it shows an older build, the new file is not live yet.
 
 
 ## Paying the bonus at the year end (bonus ledger)
@@ -1188,3 +1188,49 @@ Until now only the **phone rate card app** could email a rate card. The **Rate C
 - **Send a copy to the sending address** is ticked to begin with. Only administrators and managers can send, as in the phone app.
 - It uses the **same email service** as the invoice emails and the phone app: nothing new to install. If the service has not had the update that allows two attachments, the window says so for "Rate card and company profile" and does not send half an email; the other two choices still work.
 - Checked here with a stand-in for the email service: the request carries the rate card PDF (with the same amount as the message), the profile as the second attachment, the right subject and sender; "rate card only" and "profile only" send one attachment; a missing address is refused; and where email is not connected the window says so.
+
+
+### Additional documents in the rate card email (build 42)
+The window that emails a rate card or the company profile now has **Additional documents (optional)** under the message: choose any number of files to go in the same email (a licence, a certificate, a client list, a photo, a quotation).
+- **Allowed:** PDF, JPG, PNG, Word, Excel, CSV and text. **Up to 10 extra files in all** (the company profile counts as one of the 10 when it is sent with the rate card, so 9 more fit; with "Rate card only" or "Company profile only" 10 fit), **10 MB each and 15 MB together**. A photo over 0.6 MB is made smaller before it goes.
+- Each file is checked: a file whose **content does not match its name** (for example a text file renamed .pdf) is refused, as are empty files and unsupported types, and the window says why for each. Each file has a **Remove** button, and a message that was edited by hand is never changed.
+- **The message names the files** ("I have also attached report.pdf and notes.txt.") unless you have written the message yourself. If you switch to a choice that allows fewer files, it tells you how many to remove, and does not send.
+- The files go **the same way as in the invoice email**: put in the private email storage (the one `email_attachments.sql` makes) and passed on as links, so nothing new needs setting up. Where that storage is not set up yet, up to 4 files of 3 MB (counting the company profile) are sent inside the request instead, and the window says what to do if there are more.
+- Checked here with a stand-in for the storage and the email service: files uploaded unchanged and passed on under their own names, the three "what to send" choices, the refusals, the limits, and the fallback.
+
+
+## Your additions, recorded (on top of build 42)
+The owner's own changes to the page (uploaded 1 Dec 2026) are kept exactly as uploaded in `owner-versions/index-owner-additions-build42.html`, and they are part of the working source from build 43 on. They are:
+- **Three redesigned looks**: *Precision Command* (now the one a new visitor sees), *Tactical Ops Dark* and *Warm Ledger Studio*, grouped as "Redesigned", with the four older looks under "Classic". Checked: every look defines the same colors, the chosen look is remembered, every screen fits a phone in the new default look, and the newer screens (Today, trends, History) look right in all three.
+- **The menu in groups**: Operations, Payroll and Compliance, Billing, Admin; and a darkened **backdrop** on a phone that closes the menu when tapped.
+- **A new Email tab** (menu, Operations): send a general email (not an invoice or rate card) with a **template** (blank, follow-up, deployment update, documents attached), a **client picker** that fills the address, From, To, Cc, subject, message, **additional documents**, a copy to the sender, and a **send log** of what was sent. It uses the same email service as the rest of the tool and the same file checks and limits as the invoice email.
+- **An "Offline" pill** at the top that appears when the device has no network.
+- **Accessibility**: pop-ups are marked as dialogs, the close buttons have a label, **Escape** closes the top pop-up (or the phone menu), and a click on the dark area outside a pop-up closes it.
+
+## Build 43: improvements to those additions
+Found by testing your additions in a browser; the rest of your code is unchanged.
+- **A pop-up with typing in it is not closed by accident.** If you have typed in a window (an invoice, a client, a rate card...), a click outside it or Escape now asks "Close without saving? What you typed in this window will be lost." The X button and Cancel close at once, as before; a window with nothing typed in it closes without asking, and a form the page fills in by itself does not count as typed.
+- **Email tab: a template no longer replaces a message you typed without asking.** It asks "Replace the message you typed with this template?"; "No" keeps your message and puts the choice back.
+- **Email tab: nothing is kept in the browser any more.** It stored the recipients, subjects and file names of the last 50 emails in the browser (readable by anyone using the same computer) as well as in the database. Now the browser keeps nothing when the database is working, and the copy an earlier version left behind is removed.
+- **Email tab: the log is kept for 13 months**, like the change log (an administrator's tab clears the older lines), so it cannot grow for ever.
+- **Email tab: "From" starts as info@**, as in the rate card email.
+- **Database (`supabase/accounts_role.sql`, run it again once):** the email log (`generalEmails`) cannot be edited by anyone, and only an administrator can delete from it.
+- Not changed, but worth knowing: the Email tab is shown to everybody, and the email service refuses people who may not send; "Offline" relies on the device's own network report, which can say "online" behind a network with no internet.
+
+
+## Your second set of additions, recorded (uploaded 1 Dec 2026, on top of build 42)
+Kept exactly as uploaded in `owner-versions/index-owner-additions-kits-expenses-whatsapp.html`, and part of the working source from build 44:
+- **Uniform & Kit** (menu, Operations): record uniform, shoes and gear issued to each employee from a catalogue of items with costs (or a custom item), the date issued, and later **Mark returned** with a return date. Four figures on top (kits issued, recovery due from people who have left, total value issued, returned). Search and filters by site and status. **A kit still issued to an employee who is marked as left counts as "recovery due"** and appears under "Needs you today" on the Dashboard. Records are in the collection `uniformKits` and are logged and kept in the recycle bin.
+- **Expenses** (menu, Billing & Finance): company and growth spending (marketing, sales, website and branding, tenders and EMD, recruitment and training, new equipment, office rent and utilities and so on): date, type (growth, operations, site), category, amount, GST, vendor, site, payment mode, reference, who paid, a note, and an attached bill. Figures by type and **Spend by category** bars for the month; search and filters (month, type, category, payment mode); **Download CSV**; also found by the top search. Records are in `companyExpenses` and are logged and kept in the recycle bin.
+- **WhatsApp buttons**: a **WhatsApp** button on each employee, each client, each invoice and each client in the Overdue panel opens WhatsApp with the person's number and a short message ready (an employee greeting; the invoice number, month, amount and due date; a gentle payment reminder with the total overdue). Nothing is sent by the tool: you press send in WhatsApp.
+- **A command palette in the search box**: type **>** (or press Ctrl + K) for quick actions (add an employee, new invoice, add a client, new rate card, issue a uniform, add an expense, new advance, compose an email, open the pay cycle, mark attendance, duty roster, monthly summary, month locks, switch look...); typing after the **>** narrows them. The ordinary search now also finds expenses.
+- The menu has a **Billing & Finance** group.
+
+## Build 44: what was fixed or tightened
+Found by testing the uploaded file in a browser.
+- **A bug that broke the Dashboard once an expense existed (fixed).** The code that makes expenses searchable had been pasted into the wrong function (the one that works out each site's status), so as soon as the first expense was saved, **Today, the site map and the Monthly summary failed** (and the uniform recovery item did not show). It is now in the search, where it belongs, and expenses are found by vendor, category, note, reference or amount.
+- **Expenses are for Accounts and administrators only**, like the other money screens: the menu item is hidden for other roles, the window will not open for them, the quick action and the search results are not offered, and the database script now refuses writes to `companyExpenses` from other roles (**run `supabase/accounts_role.sql` again once**). Uniform & Kit stays open to everyone who can edit.
+- **WhatsApp**: a 10-digit number must start with 6 to 9 (an Indian mobile number; a landline cannot receive WhatsApp), so a landline now says "No valid mobile number saved" instead of opening a dead chat; the due date in the invoice message is written as 31-12-2026 and not 2026-12-31.
+- **My earlier fixes, which were missing because the upload was edited from build 42, are applied again** (see the build 43 notes above): a pop-up with typing in it asks before it closes on a click outside or Escape; a template does not replace a typed message without asking; the Email tab keeps nothing in the browser and clears its log after 13 months; "From" starts as info@; the database protects the email log.
+- **Please edit from the latest build.** If you change the file yourself, start from the file given with this build (44), not an older one, or these fixes are lost again.
+- Checked: every screen of the tool fits phones of 360, 390 and 430 pixels, including the two new ones, and the tests for the month lock, backup, PF proofs and rate card email still pass.

@@ -517,7 +517,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 <body>
 <div class="appshell">
   <nav class="side" id="sideNav" aria-label="Main navigation">
-    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 23 Nov 2026, build 42</small></div></div>
+    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 1 Dec 2026, build 44</small></div></div>
     <div class="grp">Operations</div>
     <button class="navbtn on" id="tabs-dashboard" data-tab="dashboard">Dashboard</button>
     <button class="navbtn" id="tabs-roster" data-tab="roster">Duty Roster</button>
@@ -2746,10 +2746,6 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   // ---- the status of each site, for the colour of its pin and its row
   function siteStatusData(onDuty){
     var today=new Date().toISOString().slice(0,10), req=(state.settings&&state.settings.siteRequirements)||{}, out={};
-    (typeof companyExpenses!=='undefined'?companyExpenses:[]).forEach(function(ex){
-      var sc=Math.max(hit(ex.vendor)*2, hit(ex.category), hit(ex.desc), hit(ex.ref), (d.length>=3&&String(Math.round(Number(ex.amount)||0)).indexOf(d)>-1)?1:0);
-      if(sc) add('Expenses',sc,(ex.vendor||ex.category||'Expense')+' · '+fmtMoney(ex.amount),[ex.date,ex.category,ex.site].filter(Boolean).join(' · '),function(){ gsGo('expenses'); openExpModal(ex.id); });
-    });
     allSites().forEach(function(site){
       var deployed=onDuty?(onDuty[site]||0):state.employees.filter(function(e){ return e.active!==false && e.site===site; }).length, cs=contracts.filter(function(k){ return k.site===site; });
       var r=req[site]||{}, need=(Number(r.day)||0)+(Number(r.night)||0);
@@ -3017,6 +3013,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     if(!cmdOnly && t.length<2) return out;
     var add=function(group,score,label,sub,go){ out.push({group:group,score:score,label:String(label||''),sub:sub||'',go:go}); };
     GS_COMMANDS.forEach(function(c){
+      if(!canPay() && /expense/i.test(c.label)) return;
       if(cmdOnly && !t){ add('Quick actions',3,c.label,c.sub,c.go); return; }
       var hay=(c.label+' '+c.sub+' '+c.kw).toLowerCase();
       if(t && hay.indexOf(t)>-1) add('Quick actions', c.label.toLowerCase().indexOf(t)>-1?4:2, c.label, c.sub, c.go);
@@ -3046,6 +3043,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     });
     rateCards.forEach(function(r){ var sc=hit(r.name)*2||hit(r.clientName); if(sc) add('Rate cards',sc,r.name||'Rate card',r.billBasis==='perday'?'billed per day':'',function(){ gsGo('ratecard'); openRcModal(r.id); }); });
     allSites().forEach(function(site){ var sc=hit(site)*2; if(sc) add('Sites',sc,site,siteLocOf(site)?'has a location':'',function(){ gsGo('dashboard'); setTimeout(function(){ gsFlashSite(site); },250); }); });
+    if(canPay()) (typeof companyExpenses!=='undefined'?companyExpenses:[]).forEach(function(ex){   // company spending: Accounts and administrators only
+      var sc=Math.max(hit(ex.vendor)*2, hit(ex.category), hit(ex.desc), hit(ex.ref), (d.length>=3&&String(Math.round(Number(ex.amount)||0)).indexOf(d)>-1)?1:0);
+      if(sc) add('Expenses',sc,(ex.vendor||ex.category||'Expense')+' · '+fmtMoney(ex.amount),[ex.date,ex.category,ex.site].filter(Boolean).join(' · '),function(){ gsGo('expenses'); openExpModal(ex.id); });
+    });
     var order=['Quick actions','People','Clients','Invoices','Expenses','Contracts','Rate cards','Sites'], res=[];
     order.forEach(function(g){ out.filter(function(x){ return x.group===g; }).sort(function(a,b){ return b.score-a.score || a.label.localeCompare(b.label); }).slice(0,6).forEach(function(x){ res.push(x); }); });
     return res;
@@ -3261,6 +3262,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     box.querySelectorAll('[data-siteloc]').forEach(function(b){ b.addEventListener('click', function(){ openSiteLoc(b.dataset.siteloc); }); });
     applyDashView(); loadAutoBackup();
     var sb=document.getElementById('tabs-summary'); if(sb) sb.style.display=canPay()?'':'none';
+    var xb=document.getElementById('tabs-expenses'); if(xb) xb.style.display=canPay()?'':'none';
     var hb=document.getElementById('tabs-history'); if(hb) hb.style.display=(me&&me.isOwner)?'':'none';
   }
 
@@ -8189,7 +8191,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       b.addEventListener('click', function(){
         var inv=invoices.find(function(x){ return x.id===b.dataset.invWa; }); if(!inv) return;
         var cl=clients.find(function(x){ return x.id===inv.clientId; })||{};
-        var msg='Dear '+(cl.contact||cl.name||inv.clientName||'Team')+', Invoice '+(inv.invoiceNo||'')+' for '+(inv.month?xMonthLabel(inv.month):'')+' (Amount: Rs. '+Math.round(invShownTotal(inv)).toLocaleString('en-IN')+(inv.dueDate?', Due: '+inv.dueDate:'')+') has been generated. Please let us know if you need any assistance. — Public Force Security Services';
+        var msg='Dear '+(cl.contact||cl.name||inv.clientName||'Team')+', Invoice '+(inv.invoiceNo||'')+' for '+(inv.month?xMonthLabel(inv.month):'')+' (Amount: Rs. '+Math.round(invShownTotal(inv)).toLocaleString('en-IN')+(inv.dueDate?', Due: '+pdfDate(inv.dueDate):'')+') has been generated. Please let us know if you need any assistance. — Public Force Security Services';
         openWhatsApp(cl.phone, msg);
       });
     });
@@ -12002,7 +12004,13 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
   async function emLoadLog(){
     try{
-      if(dbRaw){ emLogCache=(await histFetch('generalEmails')).sort(function(a,b){ return (b.at||0)-(a.at||0); }); }
+      if(dbRaw){
+        emLogCache=(await histFetch('generalEmails')).sort(function(a,b){ return (b.at||0)-(a.at||0); });
+        try{ localStorage.removeItem('pfssGenEmails'); }catch(e0){}   // an earlier version kept recipients and subjects in the browser
+        var cutE=Date.now()-LOG_DAYS*86400000, oldE=(me&&me.isOwner)?emLogCache.filter(function(x){ return (x.at||0)<cutE; }).slice(0,100):[];   // the log is kept for 13 months, like the change log
+        for(var ie=0;ie<oldE.length;ie++){ try{ await dbRaw.doc('generalEmails/'+oldE[ie].id).delete(); }catch(e1){ break; } }
+        if(oldE.length) emLogCache=emLogCache.filter(function(x){ return (x.at||0)>=cutE; });
+      }
       else { emLogCache=JSON.parse(localStorage.getItem('pfssGenEmails')||'[]'); }
     }catch(e){ emLogCache=[]; }
     emRenderLog();
@@ -12015,6 +12023,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     try{
       var out=await mailApi('GET'), senders=out.senders||[];
       el('emFrom').innerHTML=senders.map(function(s){ return '<option value="'+escapeHtml(s.email)+'">'+escapeHtml(s.email)+' ('+escapeHtml(s.label)+')</option>'; }).join('');
+      var infoE=senders.find(function(x){ return /^info@/i.test(x.email); }); if(infoE) el('emFrom').value=infoE.email;
       el('btnEmSend').disabled=false; emSendersLoaded=true;
       if(!el('emMsg').value) emApplyTemplate('blank');
     }catch(e){
@@ -12045,7 +12054,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       var entry={at:Date.now(), by:histWho(), from:payload.from, to:to, cc:payload.cc, subject:subj, files:emFiles.map(function(f){ return f.name; })};
       if(dbRaw){ try{ await dbRaw.collection('generalEmails').add(entry); }catch(e2){} }
       emLogCache.unshift(entry);
-      try{ localStorage.setItem('pfssGenEmails', JSON.stringify(emLogCache.slice(0,50))); }catch(e3){}
+      if(!dbRaw){ try{ localStorage.setItem('pfssGenEmails', JSON.stringify(emLogCache.slice(0,50))); }catch(e3){} }   // only where there is no database
       emRenderLog();
       emFiles=[]; emRenderFiles(); el('emFiles').value=''; el('emSubject').value=''; el('emMsg').value='';
       toast('Email sent to '+to+'.');
@@ -12064,7 +12073,13 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       var b=ev.target.closest&&ev.target.closest('[data-emfdel]'); if(!b) return;
       emFiles.splice(Number(b.dataset.emfdel),1); emRenderFiles();
     });
-    document.getElementById('emTpl').addEventListener('change', function(){ emApplyTemplate(this.value); });
+    var emMsgTyped=false, emTplPrev=document.getElementById('emTpl').value;
+    document.getElementById('emMsg').addEventListener('input', function(ev){ if(ev.isTrusted) emMsgTyped=true; });
+    document.getElementById('emTpl').addEventListener('change', function(){
+      var box=document.getElementById('emMsg');
+      if(emMsgTyped && box.value.trim() && !confirm('Replace the message you typed with this template?')){ this.value=emTplPrev; return; }
+      emApplyTemplate(this.value); emTplPrev=this.value; emMsgTyped=false;
+    });
     document.getElementById('emClientPick').addEventListener('change', function(){
       var c=(typeof clients!=='undefined'?clients:[]).find(function(x){ return x.id===this.value; }, this);
       if(c && c.email) document.getElementById('emTo').value=c.email;
@@ -12072,7 +12087,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     document.getElementById('btnEmClear').addEventListener('click', function(){
       document.getElementById('emTo').value=''; document.getElementById('emCc').value='';
       document.getElementById('emSubject').value=''; document.getElementById('emMsg').value='';
-      document.getElementById('emErr').textContent=''; emFiles=[]; emRenderFiles();
+      document.getElementById('emErr').textContent=''; emFiles=[]; emRenderFiles(); emMsgTyped=false;
     });
     document.getElementById('btnEmSend').addEventListener('click', sendGeneralEmail);
   })();
@@ -12083,12 +12098,12 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     var d=String(raw||'').replace(/\D/g,'');
     if(!d) return '';
     if(d.length===11 && d[0]==='0') d=d.slice(1);
-    if(d.length===10) d='91'+d;
-    return d.length>=10 ? d : '';
+    if(d.length===10) return /^[6-9]/.test(d)?'91'+d:'';   // an Indian mobile number starts with 6 to 9
+    return (d.length>=11 && d.length<=15) ? d : '';
   }
   function openWhatsApp(phone, message){
     var p=waCleanPhone(phone);
-    if(!p){ toast('No valid phone number saved. Add a 10-digit phone number first.'); return; }
+    if(!p){ toast('No valid mobile number saved. Add a 10-digit mobile number (starting 6 to 9) first.'); return; }
     var url='https://wa.me/'+p+(message?('?text='+encodeURIComponent(message)):'');
     window.open(url, '_blank', 'noopener');
   }
@@ -12429,6 +12444,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
 
   function openExpModal(id){
+    if(!canPay()){ toast('Only Accounts or an administrator can use company expenses.'); return; }
     var x=id?companyExpenses.find(function(r){ return r.id===id; }):null;
     var el=function(i){ return document.getElementById(i); };
     el('expModalTitle').textContent=x?'Edit company expense':'Add company expense';
@@ -12544,16 +12560,27 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   document.querySelectorAll('.close-x').forEach(function(b){
     if(!b.getAttribute('aria-label')) b.setAttribute('aria-label','Close dialog');
   });
+  // typed text is lost when a pop-up closes: a click outside it, or Escape, asks first if the person has typed something
+  // (the X and Cancel buttons close at once, as before). "Typed" means a real keystroke or choice, not a box filled in by the page.
+  var dirtyModals=new WeakSet();
+  function markDirty(ev){ if(!ev.isTrusted) return; var bg=ev.target && ev.target.closest ? ev.target.closest('.modal-bg') : null; if(bg) dirtyModals.add(bg); }
+  document.addEventListener('input', markDirty, true); document.addEventListener('change', markDirty, true);
+  var dirtyWatch=new MutationObserver(function(list){ list.forEach(function(m){ if(!m.target.classList.contains('show')) dirtyModals.delete(m.target); }); });
+  document.querySelectorAll('.modal-bg').forEach(function(bg){ dirtyWatch.observe(bg,{attributes:true,attributeFilter:['class']}); });
+  function closeModalAsked(bg){
+    if(dirtyModals.has(bg) && !confirm('Close without saving? What you typed in this window will be lost.')) return false;
+    bg.classList.remove('show'); return true;
+  }
   document.addEventListener('click', function(ev){
     if(ev.target && ev.target.classList && ev.target.classList.contains('modal-bg') && ev.target.classList.contains('show')){
-      ev.target.classList.remove('show');
+      closeModalAsked(ev.target);
     }
   });
   document.addEventListener('keydown', function(ev){
     if(ev.key !== 'Escape') return;
     var open = document.querySelectorAll('.modal-bg.show');
     if(open.length){
-      open[open.length - 1].classList.remove('show');
+      closeModalAsked(open[open.length - 1]);
       return;
     }
     if(document.body.classList.contains('menu')){
