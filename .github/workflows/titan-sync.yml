@@ -3,6 +3,15 @@ on:
   schedule:
     - cron: '*/5 * * * *'     # every 5 minutes (GitHub may run it a little late). If your repository is PRIVATE use '*/30 * * * *' to stay within the free minutes
   workflow_dispatch:           # lets you run it by hand: Actions > Inbox sync (Titan) > Run workflow
+    inputs:
+      days:
+        description: 'To copy OLDER emails too: how many days back (for example 90). Leave empty for a normal run.'
+        required: false
+        default: ''
+      max:
+        description: 'Emails to copy in this run (leave empty for 40; at most 300)'
+        required: false
+        default: ''
 concurrency:
   group: titan-sync
   cancel-in-progress: false
@@ -33,3 +42,5 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BACKFILL_DAYS: ${{ secrets.BACKFILL_DAYS }}
           INCLUDE_OWN_MAIL: ${{ secrets.INCLUDE_OWN_MAIL }}
+          RESET_DAYS: ${{ github.event.inputs.days }}
+          MAX_PER_RUN: ${{ github.event.inputs.max }}
