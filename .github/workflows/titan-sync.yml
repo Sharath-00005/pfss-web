@@ -37,6 +37,10 @@ jobs:
           IMAP_PASS_2: ${{ secrets.IMAP_PASS_2 }}
           IMAP_USER_3: ${{ secrets.IMAP_USER_3 }}
           IMAP_PASS_3: ${{ secrets.IMAP_PASS_3 }}
+          IMAP_USER_4: ${{ secrets.IMAP_USER_4 }}
+          IMAP_PASS_4: ${{ secrets.IMAP_PASS_4 }}
+          IMAP_USER_5: ${{ secrets.IMAP_USER_5 }}
+          IMAP_PASS_5: ${{ secrets.IMAP_PASS_5 }}
           IMAP_HOST: ${{ secrets.IMAP_HOST }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
