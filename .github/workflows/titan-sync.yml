@@ -1,0 +1,35 @@
+name: Inbox sync (Titan)
+on:
+  schedule:
+    - cron: '*/5 * * * *'     # every 5 minutes (GitHub may run it a little late). If your repository is PRIVATE use '*/30 * * * *' to stay within the free minutes
+  workflow_dispatch:           # lets you run it by hand: Actions > Inbox sync (Titan) > Run workflow
+concurrency:
+  group: titan-sync
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the two mail libraries
+        run: npm install --no-audit --no-fund --prefix inbox imapflow@1 mailparser@3
+      - name: Copy new emails into the Inbox
+        run: node inbox/titan-sync.mjs
+        env:
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+          IMAP_PASS: ${{ secrets.IMAP_PASS }}
+          IMAP_USER_2: ${{ secrets.IMAP_USER_2 }}
+          IMAP_PASS_2: ${{ secrets.IMAP_PASS_2 }}
+          IMAP_USER_3: ${{ secrets.IMAP_USER_3 }}
+          IMAP_PASS_3: ${{ secrets.IMAP_PASS_3 }}
+          IMAP_HOST: ${{ secrets.IMAP_HOST }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BACKFILL_DAYS: ${{ secrets.BACKFILL_DAYS }}
+          INCLUDE_OWN_MAIL: ${{ secrets.INCLUDE_OWN_MAIL }}
