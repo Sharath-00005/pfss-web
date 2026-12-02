@@ -525,7 +525,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 <body>
 <div class="appshell">
   <nav class="side" id="sideNav" aria-label="Main navigation">
-    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 1 Dec 2026, build 45</small></div></div>
+    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 2 Dec 2026, build 46</small></div></div>
     <div class="grp">Operations</div>
     <button class="navbtn on" id="tabs-dashboard" data-tab="dashboard">Dashboard</button>
     <button class="navbtn" id="tabs-roster" data-tab="roster">Duty Roster</button>
@@ -1302,6 +1302,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         <div>
           <h2 style="margin:0">Inbox</h2>
           <p class="muted" style="margin:.2rem 0 0">Client replies and forwarded emails from your Titan Webmail (@publicforcesecurity.com).</p>
+          <p class="muted" id="emBoxNote" style="margin:.2rem 0 0;font-size:.84rem;display:none"></p>
         </div>
         <button class="btn small ghost" id="btnEmNewFromInbox" type="button">+ Compose</button>
       </div>
@@ -1310,6 +1311,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         <div class="field" style="max-width:170px"><label for="emInFilter">Show</label>
           <select id="emInFilter"><option value="all">All messages</option><option value="unread">Unread only</option></select>
         </div>
+        <div class="field" id="emBoxField" style="max-width:240px;display:none"><label for="emInBox">Mailbox</label><select id="emInBox"></select></div>
       </div>
       <div class="scrollx" id="emInboxOut" style="margin-top:.6rem"></div>
       <details style="margin-top:1rem">
@@ -12043,6 +12045,11 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     try{ var d=new DOMParser().parseFromString(String(m.html).replace(/<(br|\/p|\/div|\/tr|\/li|\/h[1-6])\b[^>]*>/gi,'\n'),'text/html'); d.querySelectorAll('script,style').forEach(function(x){ x.remove(); }); return (d.body.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); }catch(e){ return ''; }
   }
   // received email holds what clients write to the company: only people who can edit (administrators, Accounts, managers) may read it, as with sending
+  // each mailbox belongs to the person who signs in with its address: an administrator sees all the mailboxes, anyone else only the emails of their own
+  var emBoxPick='';
+  function emMyBox(){ return String((me&&me.email)||'').trim().toLowerCase(); }
+  function emBoxOf(m){ return String((m&&m.mailbox)||'').trim().toLowerCase(); }
+  function emMine(m){ return !!(me&&me.isOwner) || (!!emBoxOf(m) && emBoxOf(m)===emMyBox()); }
   function emCanRead(){ return !!(me && me.canEdit); }
   // an attachment kept in the private storage "received-mail" by the receiving service: opened with the person's own sign-in
   async function emDownloadAtt(a){
@@ -12078,12 +12085,13 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
   function subscribeReceivedEmails(){
     if(!db){
-      try{ emInboxCache=JSON.parse(localStorage.getItem('pfssReceivedEmails')||'[]'); }catch(e){ emInboxCache=[]; }
+      try{ emInboxCache=JSON.parse(localStorage.getItem('pfssReceivedEmails')||'[]').filter(emMine); }catch(e){ emInboxCache=[]; }
       emUpdateUnreadBadges(); emRenderInbox(); return;
     }
     try{
       db.collection('receivedEmails').onSnapshot(function(snap){
         emInboxCache=snap.docs.map(function(d){ return Object.assign({id:d.id}, snapData(d)); })
+          .filter(emMine)
           .sort(function(a,b){ return (b.receivedAt||b.at||0)-(a.receivedAt||a.at||0); });
         emUpdateUnreadBadges(); emRenderInbox();
       }, function(){ emUpdateUnreadBadges(); emRenderInbox(); });
@@ -12093,16 +12101,23 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     var out=document.getElementById('emInboxOut'); if(!out) return;
     emUpdateUnreadBadges();
     if(!emCanRead()){ out.innerHTML='<p class="muted" style="margin:.4rem 0 0">Received email can be read by administrators, Accounts and managers.</p>'; return; }
+    var bf=document.getElementById('emBoxField'), bs=document.getElementById('emInBox'), bn=document.getElementById('emBoxNote');
+    if(me&&me.isOwner){
+      var boxes=Array.from(new Set(emInboxCache.map(emBoxOf).filter(Boolean))).sort(), cur=(bs&&bs.options.length)?bs.value:emBoxPick;
+      if(bs){ bs.innerHTML='<option value="">All mailboxes</option>'+boxes.map(function(b){ return '<option value="'+escapeHtml(b)+'">'+escapeHtml(b)+'</option>'; }).join(''); bs.value=boxes.indexOf(cur)>-1?cur:''; emBoxPick=bs.value; }
+      if(bf) bf.style.display=boxes.length>1?'':'none'; if(bn) bn.style.display='none';
+    } else { if(bf) bf.style.display='none'; if(bn){ bn.style.display=''; bn.textContent='You see the emails of your own mailbox'+(emMyBox()?' ('+emMyBox()+')':'')+'. An administrator sees all the mailboxes.'; } }
     var q=(document.getElementById('emInSearch')&&document.getElementById('emInSearch').value||'').toLowerCase().trim();
     var f=(document.getElementById('emInFilter')&&document.getElementById('emInFilter').value)||'all';
     var rows=emInboxCache.filter(function(m){
+      if(me&&me.isOwner&&emBoxPick&&emBoxOf(m)!==emBoxPick) return false;
       if(f==='unread' && m.read) return false;
       if(!q) return true;
       var hay=(String(m.fromName||'')+' '+String(m.fromEmail||m.from||'')+' '+String(m.subject||'')+' '+emBodyOf(m)).toLowerCase();
       return hay.indexOf(q)>-1;
     });
     if(!rows.length){
-      out.innerHTML='<p class="muted" style="margin:.4rem 0 0">'+(emInboxCache.length?'No messages match your filter.':'No incoming emails yet. They appear here once forwarding from your mailbox (GoDaddy Titan) to the receiving service is connected: see the README, "Receiving email".')+'</p>';
+      out.innerHTML='<p class="muted" style="margin:.4rem 0 0">'+(emInboxCache.length?'No messages match your filter.':((me&&me.isOwner)?'No incoming emails yet. They appear here once forwarding from your mailbox (GoDaddy Titan) to the receiving service is connected: see the README, "Receiving email".':'No emails yet for your mailbox'+(emMyBox()?' ('+escapeHtml(emMyBox())+')':'')+'. Emails reach it through the administrator\'s mailbox sync: see the README, "Receiving email".'))+'</p>';
       return;
     }
     out.innerHTML='<table><thead><tr><th>From</th><th>Subject &amp; preview</th><th>Received</th><th></th></tr></thead><tbody>'+rows.slice(0,100).map(function(m){
@@ -12110,7 +12125,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       var bodyTxt=emBodyOf(m).replace(/\s+/g,' ').trim();
       var atts=(m.attachments||[]).length;
       return '<tr class="'+(m.read?'':'em-unread')+'" style="cursor:pointer" data-em-open="'+escapeHtml(m.id)+'">'+
-        '<td>'+(m.read?'':'<span class="em-dot" title="Unread"></span>')+sender+'</td>'+
+        '<td>'+(m.read?'':'<span class="em-dot" title="Unread"></span>')+sender+((me&&me.isOwner&&m.mailbox)?'<div class="muted" style="font-size:11px">Mailbox: '+escapeHtml(m.mailbox)+'</div>':'')+'</td>'+
         '<td style="white-space:normal;min-width:240px"><div>'+escapeHtml(m.subject||'(No subject)')+(atts?' <span class="tag mute" style="font-size:11px">'+atts+' file'+(atts>1?'s':'')+'</span>':'')+'</div>'+(bodyTxt?'<div class="em-snippet">'+escapeHtml(bodyTxt.slice(0,120))+'</div>':'')+'</td>'+
         '<td style="white-space:nowrap" class="muted">'+escapeHtml(hsWhen(m.receivedAt||m.at||Date.now()))+'</td>'+
         '<td style="white-space:nowrap"><button class="btn small ghost" data-em-reply="'+escapeHtml(m.id)+'" type="button">Reply</button></td></tr>';
@@ -12152,6 +12167,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     el('emTo').value=m.replyTo||m.fromEmail||m.from||'';
     var subj=String(m.subject||'').trim();
     el('emSubject').value=/^re:/i.test(subj)?subj:('Re: '+subj);
+    var mbx=emBoxOf(m), mbo=mbx?Array.prototype.find.call(el('emFrom').options,function(o){ return o.value.toLowerCase()===mbx; }):null; if(mbo) el('emFrom').value=mbo.value;   // answer from the mailbox the email came to
     var from=el('emFrom').value||'';
     var sig='Warm regards,\n'+mailSenderLabel(from)+'\nPublic Force Security Services\nPhone '+(typeof COMPANY!=='undefined'?COMPANY.phone:'');
     var orig=emBodyOf(m).trim().split('\n').slice(0,25).map(function(l){ return '> '+l; }).join('\n');
@@ -12213,7 +12229,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     try{
       var out=await mailApi('GET'), senders=out.senders||[];
       el('emFrom').innerHTML=senders.map(function(s){ return '<option value="'+escapeHtml(s.email)+'">'+escapeHtml(s.email)+' ('+escapeHtml(s.label)+')</option>'; }).join('');
-      var infoE=senders.find(function(x){ return /^info@/i.test(x.email); }); if(infoE) el('emFrom').value=infoE.email;
+      var infoE=senders.find(function(x){ return /^info@/i.test(x.email); }), mineE=senders.find(function(x){ return String(x.email).toLowerCase()===emMyBox(); }); if(mineE) el('emFrom').value=mineE.email; else if(infoE) el('emFrom').value=infoE.email;   // the person's own address first
       el('btnEmSend').disabled=false; emSendersLoaded=true;
       if(!el('emMsg').value) emApplyTemplate('blank');
     }catch(e){
@@ -12285,7 +12301,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     document.getElementById('emSubSent').addEventListener('click', function(){ emShowSub('sent'); });
     document.getElementById('btnEmNewFromInbox').addEventListener('click', function(){ emShowSub('compose'); });
     document.getElementById('btnEmRefresh').addEventListener('click', function(){ emLoadLog(); emRenderInbox(); toast('Email refreshed.'); });
-    ['emInSearch','emInFilter'].forEach(function(id){
+    ['emInSearch','emInFilter','emInBox'].forEach(function(id){
       var x=document.getElementById(id); if(!x) return;
       x.addEventListener('input', emRenderInbox); x.addEventListener('change', emRenderInbox);
     });
