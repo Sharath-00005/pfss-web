@@ -525,7 +525,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 <body>
 <div class="appshell">
   <nav class="side" id="sideNav" aria-label="Main navigation">
-    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 16 Dec 2026, build 47</small></div></div>
+    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 30 Dec 2026, build 49</small></div></div>
     <div class="grp">Operations</div>
     <button class="navbtn on" id="tabs-dashboard" data-tab="dashboard">Dashboard</button>
     <button class="navbtn" id="tabs-roster" data-tab="roster">Duty Roster</button>
@@ -3218,7 +3218,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 
   /* ---------- the monthly summary for the owner ---------- */
   function summaryData(ym){
-    var today=new Date().toISOString().slice(0,10), prof=profitData(ym), prev=profitData(xAddMonth(ym,-1)), runs=monthRuns(ym).filter(function(m){ return m.run && m.run.rows && m.run.rows.length; });
+    var today=new Date().toISOString().slice(0,10), prof=profitData(ym), prev=profitData(xAddMonth(ym,-1)), mrAll=monthRuns(ym), runs=mrAll.filter(function(m){ return m.run && m.run.rows && m.run.rows.length; });
     var rows=[]; runs.forEach(function(m){ rows=rows.concat(m.run.rows); }); var tot=cycTotals(rows), bonusM=rows.reduce(function(t,r){ return t+(Number(r.bonusAmt)||0); },0);
     var fy=fyCodeOf(ym+'-01'), L=bonusLedger(fy), bonusY=L.months.filter(function(m){ return m<=ym; }).reduce(function(t,m){ return t+(L.tm[m]||0); },0);
     var inv=invoices.filter(function(i){ return i.month===ym && i.status!=='draft'; }), gst=inv.reduce(function(t,i){ return t+invShownGst(i); },0), invTotal=inv.reduce(function(t,i){ return t+invShownTotal(i); },0);
@@ -3227,6 +3227,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     var pays=Object.keys(state.invPay||{}).map(function(k){ return state.invPay[k]; }).filter(function(p){ return String(p.date).slice(0,7)===ym; }), collected=pays.reduce(function(t,p){ return t+(Number(p.amount)||0); },0), tdsM=pays.reduce(function(t,p){ return t+(Number(p.tds)||0); },0);
     var ag=ageingData(), sd=siteStatusData(), short=[], none=[]; Object.keys(sd).forEach(function(k){ var x=sd[k]; if(x.status==='short') short.push(x); else if(x.status==='none') none.push(x); });
     var alerts=[];
+    if(mrAll.dups && mrAll.dups.length) alerts.push({lv:'bad',t:dupTextOf(mrAll.dups)});
+    if(prof.unassigned && prof.unassigned.n) alerts.push({lv:'warn',t:unlinkedHint(prof.unassigned)});
     if(!prof.anyPayroll) alerts.push({lv:'bad',t:'No payroll has been calculated for '+xMonthLabel(ym)+', so the cost and profit figures are not real yet.'});
     runs.filter(function(m){ return m.run.status!=='approved'; }).forEach(function(m){ alerts.push({lv:'warn',t:'The payroll of '+m.name+' for '+xMonthLabel(ym)+' is not approved yet (status: '+m.run.status+').'}); });
     if(prof.drafts) alerts.push({lv:'warn',t:prof.drafts+' invoice'+(prof.drafts>1?'s':'')+' for '+xMonthLabel(ym)+(prof.drafts>1?' are':' is')+' still in draft and not counted.'});
@@ -4831,16 +4833,23 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   /* ---------- Export employee directory for the GeoAttend app (no pay, bank or ID numbers) ---------- */
   // a text that starts with = or @ would be run as a formula if the file is opened in Excel: it is written with a ' in front (names, departments and sites only)
   function geoText(v){ v=String(v==null?'':v); return /^[=@]/.test(v)?"'"+v:v; }
+  // the mobile number as exactly 10 digits: +91, spaces, dashes and a leading 0 are removed; anything that is not an Indian mobile number (10 digits starting 6 to 9) is left empty
+  function geoMobile(raw){
+    var d=String(raw==null?'':raw).replace(/\D/g,'');
+    if(d.length===14 && d.slice(0,4)==='0091') d=d.slice(4); else if(d.length===13 && d.slice(0,3)==='091') d=d.slice(3); else if(d.length===12 && d.slice(0,2)==='91') d=d.slice(2); else if(d.length===11 && d[0]==='0') d=d.slice(1);
+    return /^[6-9]\d{9}$/.test(d)?d:'';
+  }
   function geoCsvCell(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
   async function exportGeoEmployees(){
     var rows=[['Employee ID','Name','Mobile','Department','Site','Weekly off','Joining date','Leaving date','Status']];
+    var noMobile=0;
     state.employees.slice().sort(function(a,b){ return String(a.empCode||'').localeCompare(String(b.empCode||'')); }).forEach(function(e){
-      rows.push([e.empCode||'', geoText(e.name), e.phone||'', geoText(e.role), geoText(e.site), e.weeklyOff||'', e.doj||'', e.dol||'', e.active===false?'Left':'Active']);
+      rows.push([e.empCode||'', geoText(e.name), (function(){ var m=geoMobile(e.phone); if(!m) noMobile++; return m; })(), geoText(e.role), geoText(e.site), e.weeklyOff||'', e.doj||'', e.dol||'', e.active===false?'Left':'Active']);
     });
     if(rows.length===1){ toast('No employees to export yet.'); return; }
     var csv='\uFEFF'+rows.map(function(r){ return r.map(geoCsvCell).join(','); }).join('\r\n');
     await pdfSave(new Blob([csv],{type:'text/csv;charset=utf-8'}),'GeoAttend-employees-'+xToday()+'.csv');
-    toast('Exported '+(rows.length-1)+' employees for GeoAttend.');
+    toast('Exported '+(rows.length-1)+' employees for GeoAttend.'+(noMobile?' '+noMobile+' without a valid 10-digit mobile number: left empty.':''));
   }
   (function(){ var b=document.getElementById('btnExportGeo'); if(b) b.addEventListener('click', exportGeoEmployees); })();
 
@@ -5024,8 +5033,55 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   function empGroupId(e, ym){ return empGroupIdWith(payGroups, e, ym); }
   function scopesFor(ym){ return ['' ].concat(payGroups.filter(function(g){ return groupApplies(g,ym); }).map(function(g){ return g.id; })); }
   function cycRunByKey(k){ var x=allRuns[k], y=runCache[k]; if(x && y) return ((y.calculatedAt||0)>=(x.calculatedAt||0)) ? y : x; return x||y||null; }
-  // every group's payroll for one month, from what is already loaded
-  function monthRuns(ym){ return scopesFor(ym).map(function(sc){ var k=runKeyOf(ym,sc); return {scope:sc, name:groupName(sc), key:k, run:cycRunByKey(k), cycle:cycles[k]||null}; }); }
+  // A person belongs to ONE payroll group in a month, but two payrolls of the same month can both list the same person (for example the main
+  // payroll that was approved before a group was made, and that group's own payroll). Every total would then count the person twice.
+  // Here each person is kept once: in an approved payroll rather than a draft, then in the payroll of the group the person belongs to now,
+  // then in the one calculated last. The payrolls themselves are never changed: these are copies for reading. .dups lists who was in more than one.
+  function dedupeRunList(ym, list){
+    var empBy={}, owner={}, seen={}; state.employees.forEach(function(e){ empBy[e.id]=e; });
+    var rank=function(m,x){ var e=empBy[x.empId], home=e?empGroupId(e,ym):null; return [m.run.status==='approved'?1:0, (home!==null && m.scope===home)?1:0, Number(m.run.calculatedAt)||0]; };
+    list.forEach(function(m,i){
+      if(!(m.run && m.run.rows)) return;
+      m.run.rows.forEach(function(x){
+        if(x.empId==null) return; var a=seen[x.empId]=seen[x.empId]||[]; if(a.indexOf(i)<0) a.push(i);
+        var r=rank(m,x), cur=owner[x.empId]; if(!cur){ owner[x.empId]={i:i,r:r}; return; }
+        for(var k=0;k<3;k++){ if(r[k]!==cur.r[k]){ if(r[k]>cur.r[k]) owner[x.empId]={i:i,r:r}; break; } }
+      });
+    });
+    var out=list.map(function(m,i){
+      if(!(m.run && m.run.rows)) return m;
+      var keep=m.run.rows.filter(function(x){ var o=x.empId==null?null:owner[x.empId]; return !o || o.i===i; });
+      if(keep.length===m.run.rows.length) return m;
+      return Object.assign({}, m, {run:Object.assign({}, m.run, {rows:keep, droppedRows:m.run.rows.length-keep.length})});
+    });
+    out.dups=[];
+    Object.keys(seen).forEach(function(id){
+      if(seen[id].length<2) return; var e=empBy[id], keepAt=owner[id].i;
+      out.dups.push({empId:id, name:(e&&e.name)||id, ym:ym, kept:list[keepAt].name, dropped:seen[id].filter(function(i){ return i!==keepAt; }).map(function(i){ return list[i].name; })});
+    });
+    return out;
+  }
+  function dupTextOf(dups){
+    if(!dups || !dups.length) return ''; var by={}; dups.forEach(function(d){ (by[d.ym]=by[d.ym]||[]).push(d); });
+    return Object.keys(by).sort().map(function(ym){
+      var l=by[ym], names=l.slice(0,6).map(function(x){ return x.name; }).join(', ')+(l.length>6?' and '+(l.length-6)+' more':''), kept={}, drop={};
+      l.forEach(function(x){ kept[x.kept]=1; x.dropped.forEach(function(n){ drop[n]=1; }); });
+      return l.length+(l.length>1?' people are':' person is')+' in more than one approved payroll for '+xMonthLabel(ym)+' ('+names+'). Each is counted once, in "'+Object.keys(kept).join('" or "')+'". The other payroll ("'+Object.keys(drop).join('", "')+'") still lists them: open Pay cycle for that group, press Recalculate and approve it again, and the doubling goes away for good.';
+    }).join(' ');
+  }
+  // staff whose site matches no contract: say which site, and which client it may belong to
+  function unlinkedHint(un){
+    var sites=Object.keys((un&&un.sites)||{}); if(!sites.length) return '';
+    var norm=function(t){ return String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(function(w){ return w.length>=3; }); };
+    var parts=sites.map(function(site){
+      var tk=norm(site), sug=[];
+      clients.forEach(function(c){ var ct=norm(c.name); (contracts||[]).filter(function(k){ return k.clientId===c.id; }).forEach(function(k){ ct=ct.concat(norm(k.site)); }); if(tk.some(function(w){ return ct.indexOf(w)>-1; })) sug.push(c.name); });
+      return '"'+site+'" ('+un.sites[site]+(un.sites[site]>1?' staff':' person')+')'+(sug.length?', perhaps '+sug.slice(0,2).join(' or '):'');
+    });
+    return 'Staff at '+parts.join('; ')+' are not linked to a client, because no contract has exactly that site name. In Invoicing, Contracts, set the Site of the client\'s contract to exactly that name (or change the employees\' site to match the contract) and their cost moves to the client.';
+  }
+  // every group's payroll for one month, from what is already loaded (each person once: see dedupeRunList)
+  function monthRuns(ym){ return dedupeRunList(ym, scopesFor(ym).map(function(sc){ var k=runKeyOf(ym,sc); return {scope:sc, name:groupName(sc), key:k, run:cycRunByKey(k), cycle:cycles[k]||null}; })); }
   // the PF, ESI and PT amounts are paid together for the whole month, from the groups whose payroll is approved
   function monthGovRows(ym){
     var rows=[], included=[], pending=[];
@@ -5155,6 +5211,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   }
   // the table of groups on the Pay cycle overview
   function groupsCardHtml(ym){
+    var h0=groupsCardHtmlBase(ym), mr0=monthRuns(ym);
+    return (mr0.dups&&mr0.dups.length?'<div class="banner" style="margin-bottom:.6rem"><div>'+escapeHtml(dupTextOf(mr0.dups))+'</div></div>':'')+h0;
+  }
+  function groupsCardHtmlBase(ym){
     if(!payGroups.some(function(g){ return groupApplies(g,ym); })){
       return '<div class="card"><h2>Payroll groups</h2><p class="muted">Do you pay different clients, sites or roles on different days or at different rates? Make a payroll group for each. Every group then has its own attendance, calculation, approval and payslips, and its own pay day.</p>'+(canPay()?'<button class="btn ghost" data-cyc="groups">Set up payroll groups</button>':'')+'</div>';
     }
@@ -5430,7 +5490,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       if(inv.month!==ym) return; if(inv.status==='draft'){ drafts++; return; }
       var c=get(inv.clientId); c.invoices++; c.invoiced+=invoiceModelFromSaved(inv).subtotal;
     });
-    monthRuns(ym).forEach(function(m){
+    var mruns=monthRuns(ym);
+    mruns.forEach(function(m){
       if(!(m.run && m.run.rows && m.run.rows.length)) return; any=true; if(m.run.status!=='approved') notApproved.push(m.name);
       m.run.rows.forEach(function(r){
         var cid=clientForSite(r.site,ym), cost=rowCompanyCost(r);
@@ -5442,7 +5503,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     var rows=Object.keys(byC).map(function(id){ var c=byC[id]; c.profit=c.invoiced-c.payroll-c.other; c.margin=c.invoiced>0?c.profit/c.invoiced*100:null; c.siteList=Object.keys(c.sites).sort(); return c; }).sort(function(a,b){ return a.name.localeCompare(b.name); });
     var tot=rows.reduce(function(t,c){ t.invoiced+=c.invoiced; t.payroll+=c.payroll; t.other+=c.other; t.employees+=c.employees; t.invoices+=c.invoices; return t; },{invoiced:0,payroll:0,other:0,employees:0,invoices:0});
     tot.payroll+=un.cost; tot.employees+=un.n; tot.profit=tot.invoiced-tot.payroll-tot.other; tot.margin=tot.invoiced>0?tot.profit/tot.invoiced*100:null;
-    return {rows:rows, total:tot, unassigned:un, drafts:drafts, anyPayroll:any, notApproved:notApproved};
+    return {rows:rows, total:tot, unassigned:un, drafts:drafts, anyPayroll:any, notApproved:notApproved, dups:mruns.dups||[]};
   }
   function profitPct(v){ return v===null?'-':(Math.round(v*10)/10)+'%'; }
   function renderProfit(){
@@ -5453,6 +5514,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     var d=profitData(ym), h='', can=canPay();
     if(!d.rows.length && !d.unassigned.n){ el.innerHTML='<p class="muted">No invoices or payroll for '+escapeHtml(xMonthLabel(ym))+' yet.</p>'; return; }
     if(!d.anyPayroll) h+='<div class="banner" style="margin-bottom:.6rem">No payroll has been calculated for '+escapeHtml(xMonthLabel(ym))+', so the cost columns are empty and the profit is not real yet.</div>';
+    if(d.dups && d.dups.length) h+='<div class="banner" style="margin-bottom:.6rem"><div>'+escapeHtml(dupTextOf(d.dups))+'</div></div>';
+    if(d.unassigned && d.unassigned.n) h+='<div class="banner" style="margin-bottom:.6rem"><div>'+escapeHtml(unlinkedHint(d.unassigned))+'</div></div>';
     h+='<div class="scrollx"><table><thead><tr><th>Client</th><th class="right">Employees</th><th class="right">Invoiced (before GST)</th><th class="right">Staff cost</th><th class="right">Other costs</th><th class="right">Profit</th><th class="right">Margin</th></tr></thead><tbody>';
     d.rows.forEach(function(c){
       var bad=c.profit<0;
@@ -9252,10 +9315,22 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     Object.keys(keys).forEach(function(k){ var r=cycRunByKey(k); if(r && r.status==='approved' && r.rows && ms.indexOf(r.ym)>-1) out.push(r); });
     return out;
   }
+  // the approved payrolls of a year as copies for reading, each person once a month (the real payrolls are untouched: bonusApprovedRuns is the one that saves)
+  function bonusLedgerRuns(fy){
+    var ms=bonusFyMonths(fy), keys={}, by={}, out=[], dups=[];
+    Object.keys(allRuns).concat(Object.keys(runCache)).forEach(function(k){ keys[k]=1; });
+    Object.keys(keys).forEach(function(k){
+      var r=cycRunByKey(k); if(!(r && r.status==='approved' && r.rows && ms.indexOf(r.ym)>-1)) return;
+      var sc=null; ['' ].concat(payGroups.map(function(g){ return g.id; })).forEach(function(id){ if(runKeyOf(r.ym,id)===k) sc=id; });
+      (by[r.ym]=by[r.ym]||[]).push({scope:sc, name:sc===null?'an old payroll':groupName(sc), key:k, run:r});
+    });
+    Object.keys(by).sort().forEach(function(ym){ var d=dedupeRunList(ym,by[ym]); d.forEach(function(m){ out.push(m.run); }); (d.dups||[]).forEach(function(x){ dups.push(x); }); });
+    out.dups=dups; return out;
+  }
   function bonusPaymentsOf(fy, empId){ var d=(state.bonusPay||{})[fy+'_'+empId]; return (d&&d.payments)||[]; }
   function bonusPaidOf(fy, empId){ return bonusR2(bonusPaymentsOf(fy,empId).reduce(function(t,p){ return t+(Number(p.amount)||0); },0)); }
   function bonusLedger(fy){
-    var months=bonusFyMonths(fy), runs=bonusApprovedRuns(fy), by={}, missing=0;
+    var months=bonusFyMonths(fy), runs=bonusLedgerRuns(fy), by={}, missing=0;
     runs.forEach(function(run){
       run.rows.forEach(function(x){
         if(x.bonusAmt==null){ missing++; return; }
@@ -9265,7 +9340,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     });
     var list=Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }), tm={}, tt=0, tp=0;
     list.forEach(function(o){ o.paid=bonusPaidOf(fy,o.empId); o.balance=bonusR2(o.total-o.paid); months.forEach(function(ym){ tm[ym]=bonusR2((tm[ym]||0)+(o.m[ym]||0)); }); tt=bonusR2(tt+o.total); tp=bonusR2(tp+o.paid); });
-    return {fy:fy, months:months, list:list, missing:missing, runs:runs.length, tm:tm, total:tt, paid:tp, balance:bonusR2(tt-tp)};
+    return {fy:fy, months:months, list:list, missing:missing, dups:runs.dups||[], runs:runs.length, tm:tm, total:tt, paid:tp, balance:bonusR2(tt-tp)};
   }
   function bonusFyOptions(){
     var set={}; set[fyCodeOf('')]=1;
@@ -9284,6 +9359,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     var L=bonusLedger(fy), c=bonusCfg(), h='<p class="muted" style="margin-top:0">Statutory bonus is paid once a year. Every payroll adds <b>'+bonusM2(c.pct).replace(/\.00$/,'')+'%</b> of the Basic + D.A. earned'+(c.ceiling>0?' (up to <b>'+c.ceiling.toLocaleString('en-IN')+'</b> a month, for the days paid)':'')+' for each person, and the figure is saved in that payroll when it is approved. This is the total for each person over the financial year (April to March), what has been paid, and what is still to be paid. Change the percentage and ceiling in Settings.</p>';
     var may=canPay();
     h+='<div class="row" style="align-items:flex-end;gap:.8rem"><div class="field" style="max-width:190px"><label for="bonusFy">Financial year</label><select id="bonusFy">'+opts.map(function(o){ return '<option value="'+o+'"'+(o===fy?' selected':'')+'>'+fyLabel(o)+'</option>'; }).join('')+'</select></div>'+(L.list.length?'<button class="btn ghost" data-act="bonusCsv" type="button">Download (CSV)</button>':'')+((may && L.list.some(function(o){ return o.balance>0.005; }))?'<button class="btn" data-act="bonusPayAll" type="button">Record the year-end payment</button>':'')+'</div>';
+    if(L.dups && L.dups.length) h+='<div class="banner" style="border-color:#B07A10;background:var(--warn-soft,#FFF4DA);margin-top:.6rem"><div><b>Counted once:</b> '+escapeHtml(dupTextOf(L.dups))+'</div></div>';
     if(L.missing) h+='<div class="banner" style="border-color:#B07A10;background:var(--warn-soft,#FFF4DA);margin-top:.6rem"><div><b>'+L.missing+' line'+(L.missing>1?'s':'')+' of approved payrolls in this year '+(L.missing>1?'have':'has')+' no bonus figure</b>, because '+(L.missing>1?'they were':'it was')+' approved before this was added. They can be worked out now from the records as they stand, and are saved in those payrolls.</div><button class="btn small" data-act="bonusFill" type="button">Work them out and save</button></div>';
     if(!L.list.length){ return h+'<p class="muted" style="margin-top:.8rem">'+(L.runs?'No bonus figures yet for '+fyLabel(fy)+'.':'No approved payroll yet in '+fyLabel(fy)+'. The figures appear here as payrolls are approved.')+'</p>'; }
     h+='<div class="stat-grid" style="margin-top:.6rem"><div class="stat"><b>'+bonusM2(L.total)+'</b><span>Bonus for '+fyLabel(fy)+'</span></div><div class="stat"><b>'+bonusM2(L.paid)+'</b><span>Paid</span></div><div class="stat"><b>'+bonusM2(L.balance)+'</b><span>Still to pay</span></div></div>';
