@@ -525,7 +525,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 <body>
 <div class="appshell">
   <nav class="side" id="sideNav" aria-label="Main navigation">
-    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 30 Dec 2026, build 49</small></div></div>
+    <div class="brand"><div class="mark">PF</div><div><b>Public Force</b><small>HR, payroll &amp; billing</small><small id="buildTag" style="display:block;opacity:.7;font-size:.66rem;margin-top:1px">Version: 30 Dec 2026, build 50</small></div></div>
     <div class="grp">Operations</div>
     <button class="navbtn on" id="tabs-dashboard" data-tab="dashboard">Dashboard</button>
     <button class="navbtn" id="tabs-roster" data-tab="roster">Duty Roster</button>
@@ -1214,7 +1214,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       </div>
       <div class="row" style="margin-top:1rem">
         <div class="field grow"><label for="expSearch">Search</label><input id="expSearch" placeholder="Vendor, description, bill #, site..."></div>
-        <div class="field" style="max-width:170px"><label for="expMonthFilter">Month (clear = all)</label><input type="month" id="expMonthFilter"></div>
+        <div class="field" style="max-width:170px"><label for="expMonthFilter">Month (empty = all months)</label><input type="month" id="expMonthFilter"></div>
+        <div class="field" style="max-width:none"><label>&nbsp;</label><div class="row" style="gap:.3rem;flex-wrap:nowrap"><button class="btn small ghost" id="btnExpAll" type="button">All months</button><button class="btn small ghost" id="btnExpThis" type="button">This month</button></div></div>
         <div class="field"><label for="expTypeFilter">Type</label>
           <select id="expTypeFilter">
             <option value="">All types</option>
@@ -1235,6 +1236,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         <table id="expTable">
           <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Vendor / Details</th><th>Site</th><th>Mode</th><th class="right">Amount</th><th></th></tr></thead>
           <tbody></tbody>
+          <tfoot id="expFoot"></tfoot>
         </table>
       </div>
       <div class="empty-state" id="expEmpty" style="display:none">No expenses recorded for this filter. Click "+ Add expense" to log one.</div>
@@ -12715,6 +12717,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')) || (b.updatedAt||0)-(a.updatedAt||0); });
   }
 
+  // rupees without paise when the amount is whole, with paise when it is not (so that rows, month subtotals and the total add up to the paisa)
+  function expMoney(v){ v=Number(v)||0; return Math.abs(v-Math.round(v))<0.005?fmtMoney(v):fmt2(v); }
   function renderExpensesTable(){
     var tbody=document.querySelector('#expTable tbody'); if(!tbody) return;
     var rows=expFilteredRows(), mF=document.getElementById('expMonthFilter').value||'';
@@ -12725,11 +12729,12 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       var k=x.category||'Other'; byCat[k]=(byCat[k]||0)+a;
     });
     var setTxt=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; };
-    setTxt('expStatTotal', fmtMoney(tot));
-    setTxt('expStatTotalLbl', mF ? ('Spend in '+xMonthLabel(mF)) : 'Total spend (filtered)');
-    setTxt('expStatGrowth', fmtMoney(gr));
-    setTxt('expStatOps', fmtMoney(op));
-    setTxt('expStatSite', fmtMoney(si));
+    setTxt('expStatTotal', expMoney(tot));
+    var anyF=!!(((document.getElementById('expSearch').value||'').trim())||document.getElementById('expTypeFilter').value||document.getElementById('expCatFilter').value||document.getElementById('expModeFilter').value);
+    setTxt('expStatTotalLbl', mF ? ('Spend in '+xMonthLabel(mF)+(anyF?' (filtered)':'')) : (anyF?'Total spend, all months (filtered)':'Total spend, all months'));
+    setTxt('expStatGrowth', expMoney(gr));
+    setTxt('expStatOps', expMoney(op));
+    setTxt('expStatSite', expMoney(si));
 
     // Category spend bars
     var chartCard=document.getElementById('expChartCard'), barsBox=document.getElementById('expCatBars');
@@ -12739,13 +12744,21 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
       var mx=Math.max(1, catEntries.length?catEntries[0].v:1);
       barsBox.innerHTML=catEntries.map(function(c){
         var pct=Math.max(3, Math.round(c.v/mx*100));
-        return '<div class="age-row" style="grid-template-columns:190px 1fr 100px"><span>'+escapeHtml(c.k)+'</span><span class="age-bar"><i style="width:'+pct+'%;background:var(--brand)"></i></span><span style="text-align:right;font-weight:600">'+fmtMoney(c.v)+'</span></div>';
+        return '<div class="age-row" style="grid-template-columns:190px 1fr 100px"><span>'+escapeHtml(c.k)+'</span><span class="age-bar"><i style="width:'+pct+'%;background:var(--brand)"></i></span><span style="text-align:right;font-weight:600">'+expMoney(c.v)+'</span></div>';
       }).join('');
     }
 
     tbody.innerHTML='';
     document.getElementById('expEmpty').style.display=rows.length?'none':'';
+    var grp={}, lastYm=null;
+    if(!mF) rows.forEach(function(x){ var k=String(x.date||'').slice(0,7)||'none', g=grp[k]||(grp[k]={n:0,t:0}); g.n++; g.t+=Number(x.amount)||0; });
     rows.forEach(function(x){
+      if(!mF){
+        var ym=String(x.date||'').slice(0,7)||'none';
+        if(ym!==lastYm){ lastYm=ym; var g=grp[ym], hr=document.createElement('tr'); hr.className='exp-month-row';
+          hr.innerHTML='<td colspan="6" style="background:var(--bg);font-weight:700">'+escapeHtml(ym==='none'?'No date':xMonthLabel(ym))+' <span class="muted" style="font-weight:400">&middot; '+g.n+' expense'+(g.n>1?'s':'')+'</span></td><td class="right" style="background:var(--bg);font-weight:700">'+expMoney(g.t)+'</td><td style="background:var(--bg)"></td>';
+          tbody.appendChild(hr); }
+      }
       var tm=EXP_TYPE_META[x.type]||EXP_TYPE_META.ops;
       var tr=document.createElement('tr');
       tr.innerHTML='<td style="white-space:nowrap">'+escapeHtml(x.date||'—')+'</td>'+
@@ -12754,10 +12767,12 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
         '<td style="white-space:normal;min-width:180px"><b>'+escapeHtml(x.vendor||'—')+'</b>'+(x.desc?'<div class="muted" style="font-size:.78rem">'+escapeHtml(x.desc)+'</div>':'')+(x.ref?'<div class="muted" style="font-size:.74rem">Ref: '+escapeHtml(x.ref)+'</div>':'')+'</td>'+
         '<td>'+escapeHtml(x.site||'Company-wide')+'</td>'+
         '<td>'+escapeHtml(x.mode||'—')+(x.paidBy?'<div class="muted" style="font-size:.74rem">'+escapeHtml(x.paidBy)+'</div>':'')+'</td>'+
-        '<td class="right"><b>'+fmtMoney(x.amount)+'</b>'+(Number(x.gst)>0?'<div class="muted" style="font-size:.74rem">incl. GST '+fmtMoney(x.gst)+'</div>':'')+'</td>'+
+        '<td class="right"><b>'+expMoney(x.amount)+'</b>'+(Number(x.gst)>0?'<div class="muted" style="font-size:.74rem">incl. GST '+expMoney(x.gst)+'</div>':'')+'</td>'+
         '<td style="white-space:nowrap">'+(x.docRef&&x.docRef.url?'<a class="btn small ghost" href="'+x.docRef.url+'" target="_blank" rel="noopener">Bill</a> ':'')+'<button class="btn small ghost" data-exp-edit="'+x.id+'" type="button">Edit</button></td>';
       tbody.appendChild(tr);
     });
+    var foot=document.getElementById('expFoot');
+    if(foot) foot.innerHTML=rows.length?'<tr><td colspan="6"><b>Total</b> <span class="muted">&middot; '+rows.length+' expense'+(rows.length>1?'s':'')+(mF?' in '+escapeHtml(xMonthLabel(mF)):' on this page')+'</span></td><td class="right"><b>'+expMoney(tot)+'</b></td><td></td></tr>':'';
     tbody.querySelectorAll('[data-exp-edit]').forEach(function(b){
       b.addEventListener('click', function(){ openExpModal(b.dataset.expEdit); });
     });
@@ -12864,7 +12879,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   function setupExpensesUI(){
     var b=document.getElementById('btnAddExp'); if(!b) return;
     fillExpCategoryOptions('expCatFilter', '', true);
-    document.getElementById('expMonthFilter').value=thisMonth();
+    document.getElementById('expMonthFilter').value='';   // every expense on one page; choose a month only to narrow it down
+    document.getElementById('btnExpAll').addEventListener('click', function(){ document.getElementById('expMonthFilter').value=''; renderExpensesTable(); });
+    document.getElementById('btnExpThis').addEventListener('click', function(){ document.getElementById('expMonthFilter').value=thisMonth(); renderExpensesTable(); });
     b.addEventListener('click', function(){ openExpModal(null); });
     document.getElementById('btnExpCsv').addEventListener('click', downloadExpensesCsv);
     document.getElementById('expModalClose').addEventListener('click', function(){ document.getElementById('expModalBg').classList.remove('show'); });
